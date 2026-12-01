@@ -59,9 +59,9 @@ export class Posts {
     }
   }
 
-   async remove(post: PostRecord) {
+  async remove(post: PostRecord) {
     const note = post.status === 'Published' ? ' Posts already published stay on the platform.' : '';
-        const ok = await this.dialog.ask({
+    const ok = await this.dialog.ask({
       title: 'Delete post?',
       message: `"${post.title}" will be removed from AutoSocial AI. This cannot be undone.${note}`,
       confirmText: 'Delete',
@@ -74,7 +74,7 @@ export class Posts {
   }
 
   async cancelSchedule(post: PostRecord) {
-        const ok = await this.dialog.ask({
+    const ok = await this.dialog.ask({
       title: 'Cancel schedule?',
       message: 'The post will be kept as a draft and will not be published.',
       confirmText: 'Cancel schedule',
