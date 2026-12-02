@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService } from './auth.service';
+import { ContentType, contentInfo } from '../shared/content-types';
 
 export type Platform = 'TikTok' | 'Instagram' | 'Facebook' | 'LinkedIn';
 export type PublishMode = 'now' | 'schedule';
@@ -11,11 +12,13 @@ export interface PostRequest {
   platforms: Platform[];
   publishMode: PublishMode;
   scheduledAt: string | null;
+  contentType: ContentType;
   timezone: string;
 }
 
 export interface PreviewResult {
-  videoUrl: string | null;
+  contentType: ContentType;
+  mediaUrl: string | null;
   caption: string;
 }
 
@@ -24,47 +27,42 @@ export interface PostRecord {
   title: string;
   platforms: Platform[];
   status: PostStatus;
+  contentType: ContentType;
   when: string;
   error?: string;
   request?: PostRequest;
-  videoUrl?: string | null;
+  mediaUrl?: string | null;
 }
 
 export interface PendingEdit {
   request: PostRequest;
-  videoUrl: string | null;
+  mediaUrl: string | null;
   startAt: 'form' | 'preview';
   replaceId: number | null;
 }
 
 export interface SaveOptions {
   replaceId?: number | null;
-  videoUrl?: string | null;
+  mediaUrl?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
 export class PostsService {
   readonly posts = signal<PostRecord[]>([
-    { id: 1, title: 'Behind the scenes at our office', platforms: ['LinkedIn'], status: 'Draft', when: 'Not scheduled' },
-    { id: 2, title: 'Weekend offer announcement', platforms: ['Facebook', 'Instagram'], status: 'Scheduled', when: '2026-11-12 10:00 (Asia/Karachi)' },
-    { id: 3, title: 'Three tips for better customer service', platforms: ['TikTok'], status: 'Processing', when: 'Publishing now' },
-    { id: 4, title: '5 daily habits for a productive morning', platforms: ['TikTok', 'Instagram'], status: 'Published', when: 'Nov 8, 2026' },
+    { id: 1, title: 'Behind the scenes at our office',platforms: ['LinkedIn'], contentType: 'text', status: 'Draft', when: 'Not scheduled' },
+    { id: 2, title: 'Weekend offer announcement', platforms: ['Facebook', 'Instagram'], contentType: 'image', status: 'Scheduled',  when: '2026-11-12 10:00 (Asia/Karachi)' },
+    { id: 3, title: 'Three tips for better customer service', platforms: ['TikTok'], contentType: 'video', status: 'Processing', when: 'Publishing now' },
+    { id: 4, title: '5 daily habits for a productive morning', platforms: ['TikTok', 'Instagram'], contentType: 'video', status: 'Published', when: 'Nov 8, 2026' },
     {
       id: 5,
       title: 'How to start a small online business',
       platforms: ['LinkedIn', 'Facebook'],
+      contentType: 'text',
       status: 'Failed',
       when: 'Nov 7, 2026',
       error: 'LinkedIn login expired. Reconnect your account, then retry.',
     },
   ]);
-
-  readonly generationStages = [
-    'Writing the script',
-    'Finding video clips',
-    'Building your video',
-    'Waiting for the video to finish',
-  ];
 
   private nextId = 100;
   private auth = inject(AuthService);
@@ -82,6 +80,10 @@ export class PostsService {
   }
   private pendingEdit: PendingEdit | null = null;
 
+  generationStagesFor(type: ContentType): string[] {
+    return contentInfo(type).stages;
+  }
+
   publishStagesFor(mode: PublishMode): string[] {
     return mode === 'schedule'
       ? ['Saving your post', 'Adding it to the schedule']
@@ -89,21 +91,24 @@ export class PostsService {
   }
 
   async generatePreview(request: PostRequest, onStage: (index: number) => void): Promise<PreviewResult> {
-    for (let i = 0; i < this.generationStages.length; i++) {
+    const stages = this.generationStagesFor(request.contentType);
+    for (let i = 0; i < stages.length; i++) {
       onStage(i);
       await new Promise((resolve) => setTimeout(resolve, 1200));
     }
     return {
-      videoUrl: null,
-      caption: request.caption || `A short post about ${request.title}.`,
+      contentType: request.contentType,
+      mediaUrl: null,
+      caption: request.caption || this.sampleCaption(request),
     };
   }
 
   async generateQuickPreview(request: PostRequest): Promise<PreviewResult> {
     await new Promise((resolve) => setTimeout(resolve, 700));
     return {
-      videoUrl: null,
-      caption: request.caption || `A short post about ${request.title}.`,
+      contentType: request.contentType,
+      mediaUrl: null,
+      caption: request.caption || this.sampleCaption(request),
     };
   }
 
@@ -134,7 +139,7 @@ export class PostsService {
     const saved = post.request ?? this.fallbackRequest(post);
     this.pendingEdit = {
       request: asCopy ? { ...saved, publishMode: 'now', scheduledAt: null } : saved,
-      videoUrl: asCopy ? null : (post.videoUrl ?? null),
+      mediaUrl: asCopy ? null : (post.mediaUrl ?? null),
       startAt: !asCopy && post.request ? 'preview' : 'form',
       replaceId: asCopy ? null : id,
     };
@@ -168,10 +173,11 @@ export class PostsService {
       id: this.nextId++,
       title: request.title,
       platforms: request.platforms,
+      contentType: request.contentType,
       status,
       when,
       request,
-      videoUrl: options.videoUrl ?? null,
+      mediaUrl: options.mediaUrl ?? null,
     };
     this.posts.update((list) => [record, ...list.filter((p) => p.id !== options.replaceId)]);
   }
@@ -180,11 +186,19 @@ export class PostsService {
     return `${request.scheduledAt?.replace('T', ' ')} (${request.timezone})`;
   }
 
+  private sampleCaption(request: PostRequest) {
+    if (request.contentType === 'text') {
+      return `${request.title}\n\n1. Start with one clear goal.\n2. Keep it short and simple.\n3. Review it before you share.`;
+    }
+    return `A short post about ${request.title}.`;
+  }
+
   private fallbackRequest(post: PostRecord): PostRequest {
     return {
       title: post.title,
       caption: '',
       platforms: post.platforms,
+      contentType: post.contentType,
       publishMode: 'now',
       scheduledAt: null,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,

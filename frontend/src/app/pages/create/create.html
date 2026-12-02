@@ -1,15 +1,15 @@
 <div class="mx-auto max-w-3xl">
   <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Create post</h2>
-  <p class="mt-1 text-sm text-slate-500">Describe your idea, watch the video, and publish only when you are happy with it.</p>
-  <p class="mt-2 inline-flex flex-wrap items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold" [class]="limits.videosLeft() === 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-800'">
-    {{ limits.videosLeft() }} of {{ limits.limit().videos }} videos left this month
-    @if (limits.videosLeft() === 0) {
+  <p class="mt-1 text-sm text-slate-500">Describe your idea, review the result, and publish only when you are happy with it.</p>
+  <p class="mt-2 inline-flex flex-wrap items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold" [class]="limits.creationsLeft() === 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-800'">
+    {{ limits.creationsLeft() }} of {{ limits.limit().creations }} creations left this month
+    @if (limits.creationsLeft() === 0) {
       <a routerLink="/app/upgrade" class="underline">Upgrade</a>
     }
   </p>
 
   <div class="mt-4 rounded-lg bg-amber-50 px-4 py-2 text-xs text-amber-800">
-    Demo mode: no real video is created or posted until the automation is connected.
+    Demo mode: nothing real is created or posted until the automation is connected.
   </div>
 
   @if (editing && step() !== 'done') {
@@ -37,7 +37,31 @@
   <div class="mt-6 rounded-xl border border-slate-200 bg-white shadow-sm p-6">
 
     @if (step() === 'form') {
-      <label class="block text-sm font-semibold text-slate-800">Your idea or title</label>
+      <p class="text-sm font-semibold text-slate-800">What do you want to create?</p>
+      <div class="mt-2 grid gap-3 sm:grid-cols-3" role="group" aria-label="Content type">
+        @for (t of contentTypes; track t.id) {
+          <button
+            type="button"
+            (click)="setType(t.id)"
+            [attr.aria-pressed]="contentType === t.id"
+            class="flex items-start gap-3 rounded-lg border px-4 py-3 text-left"
+            [class]="contentType === t.id ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-400'"
+          >
+            <span class="mt-0.5 shrink-0"><app-icon [name]="t.id" [size]="20" /></span>
+            <span>
+              <span class="block text-sm font-semibold">{{ t.label }}</span>
+              <span class="mt-0.5 block text-xs text-slate-500">{{ t.description }}</span>
+              <span class="mt-2 flex gap-1" aria-hidden="true">
+                @for (p of t.platforms; track p) {
+                  <app-platform-icon [name]="p" [size]="16" />
+                }
+              </span>
+            </span>
+          </button>
+        }
+      </div>
+
+      <label class="mt-6 block text-sm font-semibold text-slate-800">Your idea or title</label>
       <textarea
         rows="3"
         maxlength="200"
@@ -47,12 +71,12 @@
       ></textarea>
       <p class="mt-1 text-xs text-slate-500">{{ title.length }}/200. Minimum 5 characters.</p>
 
-      <label class="mt-6 block text-sm font-semibold text-slate-800">Caption (optional)</label>
+      <label class="mt-6 block text-sm font-semibold text-slate-800">{{ contentType === 'text' ? 'Post text (optional)' : 'Caption (optional)' }}</label>
       <textarea
         rows="3"
         maxlength="2200"
         [(ngModel)]="caption"
-        placeholder="Leave empty and the AI will write one for you."
+        placeholder="Leave empty and the AI will write it for you."
         class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
       ></textarea>
 
@@ -61,16 +85,19 @@
         @for (p of platforms; track p.name) {
           <label
             class="flex items-center gap-3 rounded-lg border px-4 py-3 text-sm font-medium"
-            [class]="!isConnected(p.name) ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400' : p.selected ? 'cursor-pointer border-emerald-500 bg-emerald-50 text-emerald-800' : 'cursor-pointer border-slate-200 text-slate-700'"
+            [class]="!isConnected(p.name) || !isAllowed(p.name) ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400' : p.selected ? 'cursor-pointer border-emerald-500 bg-emerald-50 text-emerald-800' : 'cursor-pointer border-slate-200 text-slate-700'"
           >
-            <input type="checkbox" [(ngModel)]="p.selected" [disabled]="!isConnected(p.name)" class="accent-emerald-600" />
+            <input type="checkbox" [(ngModel)]="p.selected" [disabled]="!isConnected(p.name) || !isAllowed(p.name)" class="accent-emerald-600" />
             <app-platform-icon [name]="p.name" [size]="22" />
             {{ p.name }}
+            @if (isConnected(p.name) && !isAllowed(p.name)) {
+              <span class="ml-auto text-xs font-normal">Not for {{ info.label.toLowerCase() }}s</span>
+            }
           </label>
         }
       </div>
       <p class="mt-2 text-xs text-slate-500">
-        Greyed-out platforms are not connected yet.
+        Available for this type: {{ info.platforms.join(', ') }}. Greyed-out platforms are not connected or not available for it.
         <a routerLink="/app/accounts" [queryParams]="{ returnTo: '/app/create' }" class="font-semibold text-emerald-700 hover:underline">Connect accounts</a>
       </p>
 
@@ -116,20 +143,20 @@
         [disabled]="!isValid"
         class="mt-8 shine w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {{ canKeepVideo ? 'Regenerate video from this idea' : 'Create video preview' }}
+        {{ canKeepResult ? 'Regenerate from this idea' : 'Create ' + info.label.toLowerCase() + ' preview' }}
       </button>
-      <p class="mt-2 text-center text-xs text-slate-500">Nothing is published yet. You will watch the video first.</p>
+      <p class="mt-2 text-center text-xs text-slate-500">Nothing is published yet. You will review the result first.</p>
 
-      @if (canKeepVideo) {
+      @if (canKeepResult) {
         <div class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-          <p class="text-sm font-semibold text-emerald-900">Your video is already created</p>
-          <p class="mt-1 text-xs text-emerald-800">Changing only the caption, platforms, or schedule does not need a new video.</p>
+          <p class="text-sm font-semibold text-emerald-900">Your result is already created</p>
+          <p class="mt-1 text-xs text-emerald-800">Changing only the caption, platforms, or schedule does not need a new one.</p>
           <button
-            (click)="keepVideo()"
+            (click)="keepResult()"
             [disabled]="!isValid"
             class="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Keep this video and continue
+           Keep this result and continue
           </button>
         </div>
       }
@@ -137,16 +164,24 @@
 
     @if (step() === 'generating' || step() === 'publishing') {
       <p class="font-semibold text-slate-900">
-        {{ step() === 'generating' ? 'Creating your video preview' : 'Sending your post' }}
+        {{ step() === 'generating' ? 'Creating your ' + info.label.toLowerCase() + ' preview' : 'Sending your post' }}
       </p>
       @if (step() === 'generating') {
         <button (click)="cancelGeneration()" class="mt-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">← Cancel and go back</button>
       }
+      <p class="mt-1 text-sm text-slate-500">{{ step() === 'generating' ? 'Please wait. Creating can take a few minutes, so keep this page open.' : 'Please wait while we send your post. Do not close this page.' }}</p>
+      <div class="mt-4 h-2 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progressPercent">
+        <div class="h-2 rounded-full bg-emerald-500 transition-all duration-700" [style.width.%]="progressPercent"></div>
+      </div>
       <ul class="mt-4 space-y-4">
         @for (s of stages(); track s; let i = $index) {
           <li class="flex items-center gap-3 text-sm">
             <span class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold" [class]="badge(i)">
-              {{ i < currentStage() ? '✓' : i + 1 }}
+              @if (i === currentStage()) {
+                <span class="h-4 w-4 animate-spin rounded-full border-2 border-amber-600 border-t-transparent"></span>
+              } @else {
+                {{ i < currentStage() ? '✓' : i + 1 }}
+              }
             </span>
             <span [class]="i <= currentStage() ? 'font-medium text-slate-900' : 'text-slate-400'">{{ s }}</span>
             @if (i === currentStage()) {
@@ -158,14 +193,29 @@
     }
 
     @if (step() === 'preview') {
-      <p class="font-semibold text-slate-900">Watch your video before it goes out</p>
+      <p class="font-semibold text-slate-900">Review your {{ info.label.toLowerCase() }} before it goes out</p>
 
       <div class="mt-4 grid gap-6 md:grid-cols-5">
+        @if (contentType !== 'text') {
         <div class="md:col-span-2">
-          @if (preview()?.videoUrl; as url) {
+          @if (contentType === 'image') {
+            @if (preview()?.mediaUrl; as url) {
+              <img [src]="url" alt="Generated image preview" class="aspect-square w-full rounded-lg object-cover" />
+            } @else {
+              <div class="flex aspect-square w-full flex-col items-center justify-center rounded-lg bg-linear-to-br from-emerald-800 to-teal-600 px-4 text-center text-white">
+                <svg viewBox="0 0 24 24" class="h-12 w-12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="M21 15l-5-5L5 21" />
+                </svg>
+                <p class="mt-3 text-sm font-semibold">Image preview</p>
+                <p class="mt-1 text-xs text-emerald-100">Your generated image will appear here once the automation is connected.</p>
+              </div>
+            }
+          } @else if (preview()?.mediaUrl; as url) {
             <video controls [src]="url" class="aspect-[9/16] w-full rounded-lg bg-slate-900"></video>
           } @else {
-            <div class="flex aspect-[9/16] w-full flex-col items-center justify-center rounded-lg bg-gradient-to-br from-emerald-800 to-teal-600 px-4 text-center text-white">
+            <div class="flex aspect-[9/16] w-full flex-col items-center justify-center rounded-lg bg-linear-to-br from-emerald-800 to-teal-600 px-4 text-center text-white">
               <svg viewBox="0 0 24 24" class="h-12 w-12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M10 8l6 4-6 4z" />
@@ -176,7 +226,9 @@
           }
         </div>
 
-        <div class="md:col-span-3">
+        }
+
+        <div [class]="contentType === 'text' ? 'md:col-span-5' : 'md:col-span-3'">
           <dl class="divide-y divide-slate-100 text-sm">
             <div class="pb-3">
               <dt class="text-xs font-medium uppercase text-slate-500">Idea</dt>
@@ -202,14 +254,14 @@
             </div>
           </dl>
 
-          <label class="mt-2 block text-sm font-semibold text-slate-800">Caption</label>
+          <label class="mt-2 block text-sm font-semibold text-slate-800">{{ contentType === 'text' ? 'Your post' : 'Caption' }}</label>
           <textarea
-            rows="4"
+           [rows]="contentType === 'text' ? 10 : 4"
             maxlength="2200"
             [(ngModel)]="finalCaption"
             class="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
           ></textarea>
-          <p class="mt-1 text-xs text-slate-500">You can edit the caption before you approve.</p>
+          <p class="mt-1 text-xs text-slate-500">You can edit the text before you approve.</p>
         </div>
       </div>
 
@@ -225,7 +277,7 @@
         >
           {{ publishMode === 'now' ? 'Approve and publish' : 'Approve and schedule' }}
         </button>
-        <button (click)="createPreview()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Regenerate video</button>
+        <button (click)="createPreview()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Regenerate</button>
         <button (click)="editDetails()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Edit details</button>
         <button (click)="saveDraft()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Save as draft</button>
         <button (click)="discard()" class="rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50">Discard</button>

@@ -3,11 +3,11 @@
     <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Bulk schedule</h2>
     <span class="rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">Business plan</span>
   </div>
-  <p class="mt-1 text-sm text-slate-500">Upload a spreadsheet of topics and dates. You review every video before it is scheduled.</p>
+  <p class="mt-1 text-sm text-slate-500">Upload a spreadsheet of topics, dates, and post types. You review every post before it is scheduled.</p>
   @if (auth.isBusiness()) {
-    <p class="mt-2 inline-flex flex-wrap items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold" [class]="limits.videosLeft() === 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-800'">
-      {{ limits.videosLeft() }} of {{ limits.limit().videos }} videos left this month
-      @if (limits.videosLeft() === 0) {
+    <p class="mt-2 inline-flex flex-wrap items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold" [class]="limits.creationsLeft() === 0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-800'">
+      {{ limits.creationsLeft() }} of {{ limits.limit().creations }} creations left this month
+      @if (limits.creationsLeft() === 0) {
         <a routerLink="/app/upgrade" class="underline">Upgrade</a>
       }
     </p>
@@ -15,7 +15,7 @@
 
   @if (!auth.isBusiness()) {
     <div class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div class="gradient-animated bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 p-6 text-white">
+      <div class="gradient-animated bg-linear-to-r from-emerald-700 via-emerald-600 to-teal-600 p-6 text-white">
         <p class="text-xl font-bold">Schedule a whole month from one spreadsheet</p>
         <p class="mt-1 text-sm text-emerald-50">Bulk scheduling is included with the Business plan.</p>
       </div>
@@ -24,7 +24,7 @@
         <div class="reveal rounded-lg border border-slate-200 p-4">
           <p class="text-xs font-semibold text-emerald-700">Step 1</p>
           <p class="mt-1 text-sm font-semibold text-slate-900">Upload a CSV</p>
-          <p class="mt-1 text-xs text-slate-600">List your topics with a date and time for each.</p>
+          <p class="mt-1 text-xs text-slate-600">List your topics with a date, a time, and a type: video, image, or text.</p>
         </div>
         <div class="reveal rounded-lg border border-slate-200 p-4">
           <p class="text-xs font-semibold text-emerald-700">Step 2</p>
@@ -34,7 +34,7 @@
         <div class="reveal rounded-lg border border-slate-200 p-4">
           <p class="text-xs font-semibold text-emerald-700">Step 3</p>
           <p class="mt-1 text-sm font-semibold text-slate-900">Review and schedule</p>
-          <p class="mt-1 text-xs text-slate-600">Watch each video, regenerate or edit any of them, then approve.</p>
+          <p class="mt-1 text-xs text-slate-600">Review each post, regenerate or edit any of them, then approve.</p>
         </div>
       </div>
 
@@ -80,7 +80,7 @@
     </div>
   } @else {
     <div class="mt-4 rounded-lg bg-amber-50 px-4 py-2 text-xs text-amber-800">
-      Demo mode: no real videos are created or posted until the automation is connected.
+      Demo mode: nothing real is created or posted until the automation is connected.
     </div>
 
     <ol class="mt-6 flex items-center text-sm">
@@ -115,6 +115,7 @@
                 <th class="px-4 py-2 font-medium">topic</th>
                 <th class="px-4 py-2 font-medium">date</th>
                 <th class="px-4 py-2 font-medium">time</th>
+                <th class="px-4 py-2 font-medium">type (optional)</th>
                 <th class="px-4 py-2 font-medium">caption (optional)</th>
               </tr>
             </thead>
@@ -123,12 +124,13 @@
                 <td class="px-4 py-2">5 daily habits for a productive morning</td>
                 <td class="px-4 py-2">2026-12-01</td>
                 <td class="px-4 py-2">10:30</td>
+                <td class="px-4 py-2">video</td>
                 <td class="px-4 py-2 text-slate-400">leave empty for AI</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="mt-2 text-xs text-slate-500">Up to {{ maxRows }} rows at a time. You choose the platforms for each topic after uploading.</p>
+        <p class="mt-2 text-xs text-slate-500">Up to {{ maxRows }} rows at a time. The type can be video, image, or text. Leave it empty to use the default type you choose next. You choose the platforms after uploading.</p>
 
         <div class="mt-5 flex flex-wrap items-center gap-3">
           <label class="shine inline-flex cursor-pointer items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">
@@ -175,7 +177,15 @@
         </div>
 
         <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <p class="text-sm font-semibold text-slate-800">Default platforms</p>
+          <p class="text-sm font-semibold text-slate-800">Default type</p>
+          <p class="mt-1 text-xs text-slate-500">Used for rows without a type. A platform that cannot post the type is skipped automatically.</p>
+          <select [ngModel]="defaultType()" (ngModelChange)="defaultType.set($event)" aria-label="Default type" class="mt-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            @for (t of contentTypes; track t.id) {
+              <option [value]="t.id">{{ t.label }}</option>
+            }
+          </select>
+
+          <p class="mt-4 text-sm font-semibold text-slate-800">Default platforms</p>
           <p class="mt-1 text-xs text-slate-500">Used for every row without its own choice. You can change any row in the table.</p>
           <div class="mt-3 flex flex-wrap items-center gap-2">
             @for (name of allPlatforms; track name) {
@@ -201,10 +211,11 @@
         </div>
 
         <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200">
-          <table class="w-full min-w-[60rem] text-left text-sm">
+          <table class="w-full min-w-272 text-left text-sm">
             <thead class="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th class="px-3 py-2 font-medium">Row</th>
+                <th class="px-3 py-2 font-medium">Type</th>
                 <th class="px-3 py-2 font-medium">Topic</th>
                 <th class="px-3 py-2 font-medium">Date</th>
                 <th class="px-3 py-2 font-medium">Time</th>
@@ -217,6 +228,19 @@
               @for (row of checkedRows(); track row.id) {
                 <tr class="border-t border-slate-100 align-top" [class.bg-red-50]="row.errors.length > 0">
                   <td class="px-3 py-3 text-slate-500">{{ row.line }}</td>
+                  <td class="px-3 py-2">
+                    <select
+                      [ngModel]="row.type"
+                      (ngModelChange)="updateRow(row.id, 'type', $event)"
+                      aria-label="Type"
+                      class="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    >
+                      <option value="">Default ({{ info(defaultType()).label }})</option>
+                      @for (t of contentTypes; track t.id) {
+                        <option [value]="t.id">{{ t.label }}</option>
+                      }
+                    </select>
+                  </td>
                   <td class="px-3 py-2">
                     <input
                       type="text"
@@ -251,7 +275,7 @@
                           (click)="toggleRowPlatform(row, name)"
                           [disabled]="!isConnected(name)"
                           class="inline-flex items-center gap-1 rounded-full border py-0.5 pl-1 pr-2 text-[11px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
-                          [class]="row.chosen.includes(name) ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-500 hover:border-emerald-300'"
+                          [class]="!isAllowed(row.kind, name) ? 'pointer-events-none border-slate-200 bg-white text-slate-500 opacity-40' : row.chosen.includes(name) ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-500 hover:border-emerald-300'"
                         >
                           <app-platform-icon [name]="name" [size]="14" />
                           {{ name }}
@@ -259,7 +283,7 @@
                       }
                     </div>
                     @if (row.errors.length === 0 && row.chosen.length === 0) {
-                      <p class="mt-1 text-[11px] text-amber-700">Choose a platform</p>
+                      <p class="mt-1 text-[11px] text-amber-700">{{ acceptsConnected(row.kind) ? 'Choose a platform' : 'No connected account accepts this type' }}</p>
                     }
                   </td>
                   <td class="px-3 py-3">
@@ -306,9 +330,9 @@
           [disabled]="!canCreatePreviews"
           class="shine mt-6 w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Create video previews ({{ validRows().length }})
+          Create previews ({{ validRows().length }})
         </button>
-        <p class="mt-2 text-center text-xs text-slate-500">Nothing is scheduled yet. You will review each video first.</p>
+        <p class="mt-2 text-center text-xs text-slate-500">Nothing is scheduled yet. You will review each post first.</p>
       }
 
       @if (step() === 'generating') {
@@ -316,8 +340,9 @@
           <app-icon name="back" [size]="14" />
           Cancel and go back
         </button>
-        <p class="font-semibold text-slate-900">Creating your video previews</p>
-        <p class="mt-1 text-sm text-slate-500">Video {{ progress() }} of {{ validRows().length }}</p>
+        <p class="font-semibold text-slate-900">Creating your previews</p>
+        <p class="mt-1 text-sm text-slate-500">Post {{ progress() }} of {{ validRows().length }}</p>
+                 <p class="mt-1 text-xs text-slate-500">Please wait. Creating previews can take a few minutes, so keep this page open.</p>
         <div class="mt-4 h-2.5 w-full rounded-full bg-slate-100">
           <div class="h-2.5 rounded-full bg-emerald-500 transition-all duration-500" [style.width.%]="(progress() / validRows().length) * 100"></div>
         </div>
@@ -330,7 +355,7 @@
               <app-icon name="back" [size]="14" />
               Back to check
             </button>
-            <p class="font-semibold text-slate-900">Review your videos</p>
+            <p class="font-semibold text-slate-900">Review your posts</p>
             <div class="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
               <span class="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">{{ approvedCount() }} approved</span>
               <span class="rounded-full bg-amber-100 px-3 py-1 text-amber-800">{{ waitingCount() }} waiting</span>
@@ -355,20 +380,25 @@
                 <div class="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white/80 backdrop-blur-sm">
                   <div class="flex items-center gap-2 text-sm font-semibold text-emerald-800">
                     <span class="h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent"></span>
-                    Creating a new video...
+                    Creating a new version...
                   </div>
                 </div>
               }
 
               <div class="flex gap-3">
-                <div class="flex h-20 w-28 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-emerald-700 to-teal-600 text-white">
+                <div class="flex h-20 w-28 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-emerald-700 to-teal-600 text-white">
+                  @if (item.row.kind === 'video') {
                   <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M10 8l6 4-6 4z" />
                   </svg>
+                  } @else {
+                    <app-icon [name]="item.row.kind" [size]="32" />
+                  }
                 </div>
                 <div class="min-w-0">
                   <p class="text-sm font-semibold text-slate-900">{{ item.row.topic }}</p>
+                  <p class="mt-0.5 text-xs font-medium text-emerald-700">{{ info(item.row.kind).label }}</p>
                   <p class="mt-1 text-xs text-slate-500">{{ item.row.date }} at {{ item.row.time }}</p>
                   <div class="mt-2 flex gap-1">
                     @for (name of item.row.chosen; track name) {
@@ -388,6 +418,18 @@
                       [(ngModel)]="edit.topic"
                       class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     />
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-600">Type</label>
+                    <select
+                      [ngModel]="edit.contentType"
+                      (ngModelChange)="setEditType(item, $event)"
+                      class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    >
+                      @for (t of contentTypes; track t.id) {
+                        <option [value]="t.id">{{ t.label }}</option>
+                      }
+                    </select>
                   </div>
                   <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -415,7 +457,7 @@
                         (click)="toggleEditPlatform(item, name)"
                         [disabled]="!isConnected(name)"
                         class="inline-flex items-center gap-1 rounded-full border py-0.5 pl-1 pr-2 text-[11px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
-                        [class]="edit.platforms.includes(name) ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-500 hover:border-emerald-300'"
+                        [class]="!isAllowed(edit.contentType, name) ? 'pointer-events-none border-slate-200 bg-white text-slate-500 opacity-40' : edit.platforms.includes(name) ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-500 hover:border-emerald-300'"
                       >
                         <app-platform-icon [name]="name" [size]="14" />
                         {{ name }}
@@ -434,12 +476,12 @@
                       Cancel
                     </button>
                   </div>
-                  <p class="text-[11px] text-slate-500">Changing the topic creates a new video. Other changes keep the current one.</p>
+                  <p class="text-[11px] text-slate-500">Changing the topic or type creates a new result. Other changes keep the current one.</p>
                 </div>
               }
 
               <textarea
-                rows="3"
+                [rows]="item.row.kind === 'text' ? 6 : 3"
                 maxlength="2200"
                 [(ngModel)]="item.caption"
                 [disabled]="item.decision === 'discarded' || item.busy"
@@ -511,13 +553,17 @@
           >
             {{ saving() ? 'Saving...' : 'Schedule ' + approvedCount() + ' approved' }}
           </button>
-          <p class="mt-2 text-xs text-slate-500">Videos you have not approved are saved as drafts. Discarded ones are removed.</p>
+          <p class="mt-2 text-xs text-slate-500">Posts you have not approved are saved as drafts. Discarded ones are removed.</p>
         </div>
       }
 
       @if (step() === 'done') {
         <div class="rounded-lg bg-emerald-50 p-5">
-          <p class="font-semibold text-emerald-800">All done</p>
+          <svg viewBox="0 0 52 52" class="pop h-16 w-16" aria-hidden="true">
+            <circle class="check-circle" cx="26" cy="26" r="23" fill="none" stroke="#059669" stroke-width="3" />
+            <path class="check-mark" d="M15 27l8 8 14-16" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <p class="mt-2 font-semibold text-emerald-800">All done</p>
           <p class="mt-1 text-sm text-emerald-700">
             {{ result().scheduled }} scheduled, {{ result().drafts }} saved as drafts, {{ result().discarded }} discarded.
           </p>

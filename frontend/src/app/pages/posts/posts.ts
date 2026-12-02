@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { PostRecord, PostStatus, PostsService } from '../../services/posts.service';
 import { PlatformIcon } from '../../shared/platform-icon';
+import { Icon } from '../../shared/icon';
+import { contentInfo } from '../../shared/content-types';
 import { ToastService } from '../../services/toast.service';
 import { ConfirmService } from '../../services/confirm.service';
 
@@ -9,7 +11,7 @@ type Filter = 'All' | PostStatus;
 
 @Component({
   selector: 'app-posts',
-  imports: [RouterLink, PlatformIcon],
+  imports: [RouterLink, PlatformIcon, Icon],
   templateUrl: './posts.html',
 })
 export class Posts {
@@ -33,6 +35,8 @@ export class Posts {
     const all = this.postsService.posts();
     return filter === 'All' ? all : all.filter((p) => p.status === filter);
   });
+
+  readonly info = contentInfo;
 
   statusStyle: Record<PostStatus, string> = {
     Draft: 'bg-slate-100 text-slate-700',

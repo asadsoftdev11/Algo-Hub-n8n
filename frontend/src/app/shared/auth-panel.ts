@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   host: { class: 'hidden lg:block' },
   template: `
-    <aside class="gradient-animated relative flex h-full min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-600 p-10">
+    <aside class="gradient-animated relative flex h-full min-h-screen flex-col justify-between overflow-hidden bg-linear-to-br from-emerald-800 via-emerald-700 to-teal-600 p-10">
       <div class="pointer-events-none absolute inset-0 opacity-[0.07]" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
       <div class="drift-fast pointer-events-none absolute -right-16 top-24 h-64 w-64 rounded-full bg-accent-300/20 blur-2xl"></div>
       <div class="drift-fast-reverse pointer-events-none absolute -left-20 bottom-32 h-72 w-72 rounded-full bg-teal-300/20 blur-2xl"></div>
@@ -57,7 +57,7 @@ export class AuthPanel {
   image = computed(() => (this.art() === 'prism' ? 'images/prism.webp' : 'images/review.webp'));
 
   points = [
-    'You review every video before it is published',
+    'You review every post before it is published',
     'Connect accounts through official platform logins',
     'Schedule with your own timezone',
     'Track every post and retry anything that fails',

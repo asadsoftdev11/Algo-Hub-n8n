@@ -12,15 +12,15 @@ export class LimitsService {
   private owner = computed(() => this.auth.user()?.email ?? null);
 
   readonly limit = computed(() => PLAN_LIMITS[this.auth.user()?.plan ?? 'trial']);
-  readonly videosUsed = signal(0);
-  readonly videosLeft = computed(() => Math.max(this.limit().videos - this.videosUsed(), 0));
+  readonly creationsUsed = signal(0);
+  readonly creationsLeft = computed(() => Math.max(this.limit().creations - this.creationsUsed(), 0));
   readonly scheduledCount = computed(() => this.posts.posts().filter((p) => p.status === 'Scheduled').length);
   readonly scheduledLeft = computed(() => Math.max(this.limit().scheduled - this.scheduledCount(), 0));
   readonly accountsUsed = computed(() => this.accounts.accounts().filter((a) => a.status === 'Connected').length);
   readonly accountsLeft = computed(() => Math.max(this.limit().accounts - this.accountsUsed(), 0));
 
   readonly usage = computed(() => [
-    { label: 'Videos this month', used: this.videosUsed(), max: this.limit().videos },
+    {label: 'Creations this month', used: this.creationsUsed(), max: this.limit().creations },
     { label: 'Scheduled posts', used: this.scheduledCount(), max: this.limit().scheduled },
     { label: 'Connected accounts', used: this.accountsUsed(), max: this.limit().accounts },
   ]);
@@ -28,11 +28,11 @@ export class LimitsService {
   constructor() {
     effect(() => {
       this.owner();
-      untracked(() => this.videosUsed.set(0));
+      untracked(() => this.creationsUsed.set(0));
     });
   }
 
-  useVideos(count = 1) {
-    this.videosUsed.update((used) => used + count);
+  useCreations(count = 1) {
+    this.creationsUsed.update((used) => used + count);
   }
 }

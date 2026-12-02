@@ -42,8 +42,17 @@
       </div>
     </div>
   }
+  @if (returned === 'success') {
+    <div class="fade-up mb-4 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+      <svg viewBox="0 0 52 52" class="pop h-8 w-8 shrink-0" aria-hidden="true">
+        <circle class="check-circle" cx="26" cy="26" r="23" fill="none" stroke="#059669" stroke-width="3" />
+        <path class="check-mark" d="M15 27l8 8 14-16" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span><span class="font-semibold">Payment received.</span> Your plan will be active in a moment.</span>
+    </div>
+  }
   <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Choose your plan</h2>
-  <p class="mt-1 text-sm text-slate-500">A subscription unlocks creating, scheduling, and publishing posts.</p>
+  <p class="mt-1 text-sm text-slate-500">A subscription unlocks creating, scheduling, and publishing posts. A creation is one video, image post, or text post, and creating a new version counts again.</p>
 
   @if (!auth.isSubscribed()) {
     <div class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -53,7 +62,7 @@
 
   <div class="mt-8 grid gap-6 md:grid-cols-3">
     @for (p of plans; track p.id) {
-      <div appReveal class="reveal relative flex flex-col rounded-xl border bg-gradient-to-br gradient-slow p-6 transition duration-200 hover:-translate-y-1 hover:shadow-lg" [class]="(p.popular ? 'border-emerald-500 shadow-lg ring-2 ring-emerald-100 plan-glow ' : 'border-slate-200 ') + p.surface">
+      <div appReveal class="reveal relative flex flex-col rounded-xl border bg-linear-to-br gradient-slow p-6 transition duration-200 hover:-translate-y-1 hover:shadow-lg" [class]="(p.popular ? 'border-emerald-500 shadow-lg ring-2 ring-emerald-100 plan-glow ' : 'border-slate-200 ') + p.surface">
         @if (p.popular) {
           <span class="absolute -top-3 left-6 rounded-full bg-accent-300 px-3 py-1 text-xs font-bold text-emerald-900">Most popular</span>
         }

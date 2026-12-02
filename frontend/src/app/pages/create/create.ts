@@ -6,16 +6,18 @@ import { AuthService } from '../../services/auth.service';
 import { CreateDraftService } from '../../services/create-draft.service';
 import { PendingEdit, Platform, PostRequest, PostsService, PreviewResult, PublishMode } from '../../services/posts.service';
 import { PlatformIcon } from '../../shared/platform-icon';
+import { Icon } from '../../shared/icon';
 import { ToastService } from '../../services/toast.service';
 import { ConfirmService } from '../../services/confirm.service';
 import { LimitsService } from '../../services/limits.service';
+import { CONTENT_TYPES, ContentType, contentInfo } from '../../shared/content-types';
 
 type Step = 'form' | 'generating' | 'preview' | 'publishing' | 'done';
 type Outcome = 'sent' | 'scheduled' | 'draft';
 
 @Component({
   selector: 'app-create',
-  imports: [FormsModule, RouterLink, PlatformIcon],
+  imports: [FormsModule, RouterLink, PlatformIcon, Icon],
   templateUrl: './create.html',
 })
 export class Create implements OnDestroy {
@@ -28,7 +30,9 @@ export class Create implements OnDestroy {
   readonly limits = inject(LimitsService);
   private drafts = inject(CreateDraftService);
 
-  readonly stepLabels = ['Create', 'Review video', 'Publish'];
+  readonly stepLabels = ['Create', 'Review', 'Publish'];
+  readonly contentTypes = CONTENT_TYPES;
+  contentType: ContentType = 'video';
   readonly today = new Date().toISOString().slice(0, 10);
   readonly timezones = Intl.supportedValuesOf('timeZone');
 
@@ -68,6 +72,15 @@ export class Create implements OnDestroy {
     return this.editingId !== null;
   }
 
+  get info() {
+    return contentInfo(this.contentType);
+  }
+
+  get progressPercent() {
+    const total = this.stages().length;
+    return total ? Math.round(((this.currentStage() + 0.5) / total) * 100) : 0;
+  }
+
   get stepIndex() {
     if (this.step() === 'form') return 0;
     if (this.step() === 'generating' || this.step() === 'preview') return 1;
@@ -75,7 +88,7 @@ export class Create implements OnDestroy {
   }
 
   get selectedPlatforms(): Platform[] {
-    return this.platforms.filter((p) => p.selected && this.isConnected(p.name)).map((p) => p.name);
+    return this.platforms.filter((p) => p.selected && this.isConnected(p.name) && this.isAllowed(p.name)).map((p) => p.name);
   }
 
   get isValid() {
@@ -85,21 +98,43 @@ export class Create implements OnDestroy {
     return hasIdea && hasPlatform && hasSchedule;
   }
 
+  isAllowed(name: Platform) {
+    return this.info.platforms.includes(name);
+  }
+
+  setType(type: ContentType) {
+    this.contentType = type;
+    const removed = this.platforms.filter((p) => p.selected && !this.isAllowed(p.name));
+    if (removed.length > 0) {
+      this.toast.info(`${new Intl.ListFormat('en').format(removed.map((p) => p.name))} removed. A ${this.info.label.toLowerCase()} cannot go there.`);
+    }
+    this.platforms.forEach((p) => {
+      if (!this.isAllowed(p.name)) p.selected = false;
+    });
+  }
+
   isConnected(name: Platform) {
     return this.accountsService.isConnected(name);
   }
 
   async createPreview() {
     if (!this.isValid) return;
-        if (this.limits.videosLeft() < 1) {
-      this.toast.error('You have used all your videos this month. Upgrade your plan to create more.');
+        if (this.limits.creationsLeft() < 1) {
+      this.toast.error('You have used all your creations this month. Upgrade your plan to create more.');
       return;
     }
-    this.limits.useVideos();
+    const ok = await this.dialog.ask({
+      title: `Create this ${this.info.label.toLowerCase()}?`,
+      message: `${this.info.label} for ${this.platformList()}. This uses 1 creation (${this.limits.creationsLeft()} left this month). Creating a new version later uses another.`,
+      confirmText: `Create ${this.info.label.toLowerCase()}`,
+      cancelText: 'Go back',
+    });
+    if (!ok) return;
+    this.limits.useCreations();
     const run = ++this.runId;
     this.errorMessage.set('');
     this.preview.set(null);
-    this.stages.set(this.postsService.generationStages);
+    this.stages.set(this.postsService.generationStagesFor(this.contentType));
     this.currentStage.set(0);
     this.step.set('generating');
 
@@ -111,10 +146,11 @@ export class Create implements OnDestroy {
       this.preview.set(result);
       this.ideaAtPreview = this.title.trim();
       this.finalCaption = result.caption;
+        this.toast.success(`Your ${this.info.label.toLowerCase()} is ready to review`);
       this.step.set('preview');
     } catch {
       if (run !== this.runId) return;
-      this.errorMessage.set('We could not create your video. Please try again.');
+     this.errorMessage.set(`We could not create your ${this.info.label.toLowerCase()}. Please try again.`);
       this.step.set('form');
     }
   }
@@ -131,6 +167,17 @@ export class Create implements OnDestroy {
       this.toast.error('You have reached the scheduled posts limit for your plan. Upgrade to schedule more.');
       return;
     }
+    const label = this.info.label.toLowerCase();
+    const now = request.publishMode === 'now';
+    const confirmed = await this.dialog.ask({
+      title: now ? `Publish this ${label} now?` : `Schedule this ${label}?`,
+      message: now
+        ? `It will go live on ${this.platformList()} right away.`
+        : `It will go out on ${this.scheduleDate} at ${this.scheduleTime} (${this.timezone}) on ${this.platformList()}. You can cancel the schedule later in Posts.`,
+      confirmText: now ? 'Publish now' : 'Schedule',
+      cancelText: 'Not yet',
+    });
+    if (!confirmed) return;
     this.stages.set(this.postsService.publishStagesFor(request.publishMode));
     this.currentStage.set(0);
     this.step.set('publishing');
@@ -138,7 +185,7 @@ export class Create implements OnDestroy {
     try {
       await this.postsService.publish(request, (i) => this.currentStage.set(i), this.saveOptions());
       this.outcome.set(request.publishMode === 'now' ? 'sent' : 'scheduled');
-      this.toast.success(request.publishMode === 'now' ? 'Your post was sent to your platforms' : 'Your post was scheduled');
+      this.toast.success(now ? `Your ${label} was sent to ${this.platformList()}` : `Your ${label} was scheduled`);
       this.step.set('done');
     } catch {
       this.errorMessage.set('We could not send your post. Please try again.');
@@ -159,12 +206,12 @@ export class Create implements OnDestroy {
     this.step.set('form');
   }
 
-  get canKeepVideo() {
-    return this.preview() !== null && this.title.trim() === this.ideaAtPreview;
+  get canKeepResult() {
+    return this.preview() !== null && this.preview()?.contentType === this.contentType && this.title.trim() === this.ideaAtPreview;
   }
 
-  keepVideo() {
-    if (!this.isValid || !this.canKeepVideo) return;
+  keepResult() {
+    if (!this.isValid || !this.canKeepResult) return;
     const typed = this.caption.trim();
     if (typed) this.finalCaption = typed;
     this.errorMessage.set('');
@@ -174,9 +221,9 @@ export class Create implements OnDestroy {
   async discard() {
     const message = this.editing
       ? 'Leave without saving? The saved post stays as it was.'
-      : 'Discard this video? It will not be saved or published.';
+      : `Discard this ${this.info.label.toLowerCase()}? It will not be saved or published.`;
         const ok = await this.dialog.ask({
-      title: this.editing ? 'Leave without saving?' : 'Discard this video?',
+      title: this.editing ? 'Leave without saving?' : `Discard this ${this.info.label.toLowerCase()}?`,
       message,
       confirmText: this.editing ? 'Leave' : 'Discard',
       cancelText: 'Keep working',
@@ -186,13 +233,14 @@ export class Create implements OnDestroy {
 
     const wasEditing = this.editing;
     this.createAnother();
-    this.toast.info('Video discarded');
+    this.toast.info('Discarded');
     if (wasEditing) this.router.navigate(['/app/posts']);
   }
 
   createAnother() {
     this.runId++;
     this.editingId = null;
+    this.contentType = 'video';
     this.title = '';
     this.caption = '';
     this.finalCaption = '';
@@ -228,6 +276,7 @@ export class Create implements OnDestroy {
       scheduleDate: this.scheduleDate,
       scheduleTime: this.scheduleTime,
       timezone: this.timezone,
+      contentType: this.contentType,
       selected: this.platforms.filter((p) => p.selected).map((p) => p.name),
       step: this.step() === 'preview' ? 'preview' : 'form',
       preview: this.preview(),
@@ -247,6 +296,7 @@ export class Create implements OnDestroy {
     this.scheduleDate = saved.scheduleDate;
     this.scheduleTime = saved.scheduleTime;
     this.timezone = saved.timezone;
+    this.contentType = saved.contentType;
     this.platforms.forEach((p) => (p.selected = saved.selected.includes(p.name)));
     this.preview.set(saved.preview);
     this.ideaAtPreview = saved.ideaAtPreview;
@@ -260,6 +310,7 @@ export class Create implements OnDestroy {
     const { request } = edit;
     const [date = '', time = ''] = (request.scheduledAt ?? '').split('T');
 
+    this.contentType = request.contentType;
     this.title = request.title;
     this.caption = request.caption;
     this.finalCaption = request.caption;
@@ -273,8 +324,12 @@ export class Create implements OnDestroy {
     this.step.set(edit.startAt);
   }
 
+  private platformList() {
+    return new Intl.ListFormat('en').format(this.selectedPlatforms);
+  }
+
   private saveOptions() {
-    return { replaceId: this.editingId, videoUrl: this.preview()?.videoUrl ?? null };
+    return { replaceId: this.editingId, mediaUrl: this.preview()?.mediaUrl ?? null };
   }
 
   private buildRequest(caption: string): PostRequest {
@@ -282,6 +337,7 @@ export class Create implements OnDestroy {
       title: this.title.trim(),
       caption,
       platforms: this.selectedPlatforms,
+      contentType: this.contentType,
       publishMode: this.publishMode,
       scheduledAt: this.publishMode === 'schedule' ? `${this.scheduleDate}T${this.scheduleTime}` : null,
       timezone: this.timezone,

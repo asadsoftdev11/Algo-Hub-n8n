@@ -157,7 +157,7 @@ app-password-field input { padding-right: 2.5rem; }
   main > *, aside nav > a, .float-slow, .float-lively, .fade-up, .gradient-animated, .gradient-slow, .drift-fast,
   .drift-fast-reverse, .spin-medium, .plan-glow, .toast-in, .pop, .ripple, .typing, .marquee-track, .text-shimmer { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .shine::after, .burst-dot, .toast-bar { display: none; }
+  .shine::after, .burst-dot, .toast-bar, .hero-video { display: none; }
   .check-circle, .check-mark { animation: none; stroke-dashoffset: 0; }
   .text-shimmer { background: none; color: #e8dc4f; }
   aside nav a:hover svg { transform: none; }

@@ -31,8 +31,16 @@ export class Contact {
 
   faqs = [
     {
+      question: 'What can I create?',
+      answer: 'Short AI videos, image posts such as quote cards, and readable text posts such as tips. You choose the type for each post and review it before anything is published.',
+    },
+    {
+      question: 'What counts as a creation?',
+      answer: 'Each video, image post, or text post you create counts as one creation. Creating a new version counts again. Your dashboard shows how many you have left this month.',
+    },
+    {
       question: 'Which platforms can I publish to?',
-      answer: 'TikTok, LinkedIn, Facebook, and Instagram. You connect each one from the Accounts page.',
+      answer: 'TikTok, LinkedIn, Facebook, and Instagram. You connect each one from the Accounts page. Videos can go to all four, image posts to Instagram, Facebook, and LinkedIn, and text posts to Facebook and LinkedIn.',
     },
     {
       question: 'Do you store my social media password?',

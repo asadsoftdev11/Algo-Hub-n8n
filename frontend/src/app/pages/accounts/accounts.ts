@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AccountsService, AccountStatus } from '../../services/accounts.service';
 import { Platform } from '../../services/posts.service';
@@ -28,6 +28,7 @@ export class Accounts {
   readonly returnTo = Object.hasOwn(this.returnPages, this.requested) ? this.requested : null;
   readonly returnLabel = this.returnTo ? this.returnPages[this.returnTo] : '';
   accounts = this.accountsService.accounts;
+      busy = signal<Platform | null>(null);
 
   statusStyle: Record<AccountStatus, string> = {
     Connected: 'bg-emerald-100 text-emerald-800',
@@ -44,7 +45,12 @@ export class Accounts {
       this.toast.error(`Your plan allows ${this.limits.limit().accounts} connected accounts. Upgrade to connect more.`);
       return;
     }
-    await this.accountsService.connect(platform);
+    this.busy.set(platform);
+    try {
+      await this.accountsService.connect(platform);
+    } finally {
+      this.busy.set(null);
+    }
     this.toast.success(`${platform} connected`);
   }
 
@@ -56,7 +62,12 @@ export class Accounts {
       danger: true,
     });
     if (ok) {
-      await this.accountsService.disconnect(platform);
+      this.busy.set(platform);
+      try {
+        await this.accountsService.disconnect(platform);
+      } finally {
+        this.busy.set(null);
+      }
       this.toast.info(`${platform} disconnected`);
     }
   }

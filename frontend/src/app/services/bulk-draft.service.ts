@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService } from './auth.service';
 import { Platform } from './posts.service';
+import { ContentType } from '../shared/content-types';
 
 export type BulkStep = 'upload' | 'check' | 'generating' | 'review' | 'done';
 export type BulkDecision = 'waiting' | 'approved' | 'discarded';
@@ -12,11 +13,13 @@ export interface BulkRawRow {
   date: string;
   time: string;
   caption: string;
-  platforms: Platform[] | null;
+  type: string;
+    platforms: Platform[] | null;
 }
 
 export interface BulkCheckedRow extends BulkRawRow {
-  chosen: Platform[];
+ kind: ContentType;
+   chosen: Platform[];
   errors: string[];
 }
 
@@ -24,7 +27,8 @@ export interface BulkEditBuffer {
   topic: string;
   date: string;
   time: string;
-  platforms: Platform[];
+  contentType: ContentType;
+    platforms: Platform[];
 }
 
 export interface BulkItem {
@@ -44,6 +48,7 @@ export class BulkDraftService {
   fileName = signal('');
   rows = signal<BulkRawRow[]>([]);
   defaultPlatforms = signal<Platform[]>([]);
+    defaultType = signal<ContentType>('video');
   items = signal<BulkItem[]>([]);
   progress = signal(0);
   result = signal({ scheduled: 0, drafts: 0, discarded: 0 });
@@ -65,6 +70,7 @@ export class BulkDraftService {
     this.fileName.set('');
     this.rows.set([]);
     this.defaultPlatforms.set([]);
+           this.defaultType.set('video');
     this.items.set([]);
     this.progress.set(0);
     this.result.set({ scheduled: 0, drafts: 0, discarded: 0 });

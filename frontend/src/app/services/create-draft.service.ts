@@ -1,12 +1,14 @@
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
 import { AuthService } from './auth.service';
 import { Platform, PreviewResult, PublishMode } from './posts.service';
+import { ContentType } from '../shared/content-types';
 
 export interface CreateSnapshot {
   title: string;
   caption: string;
   finalCaption: string;
   publishMode: PublishMode;
+  contentType: ContentType;
   scheduleDate: string;
   scheduleTime: string;
   timezone: string;

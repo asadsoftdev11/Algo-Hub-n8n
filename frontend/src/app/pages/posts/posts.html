@@ -61,6 +61,7 @@
               <tr class="border-t border-slate-100 align-top transition-colors hover:bg-emerald-50/40">
                 <td class="px-5 py-4">
                   <p class="font-medium text-slate-800">{{ p.title }}</p>
+                  <p class="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500"><app-icon [name]="p.contentType" [size]="12" />{{ info(p.contentType).label }}</p>
                   @if (p.error) {
                     <p class="mt-1 text-xs text-red-600">{{ p.error }}</p>
                   }
