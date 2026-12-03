@@ -108,7 +108,6 @@ export class Settings {
       this.emailPassword = '';
       this.emailChanged.set(true);
       this.toast.success('Email updated');
-      this.toast.success('Profile saved');
     } catch {
       this.emailError.set('We could not change your email. Check your password, and make sure the new address is not already in use.');
     }

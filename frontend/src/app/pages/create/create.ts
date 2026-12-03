@@ -33,7 +33,14 @@ export class Create implements OnDestroy {
   readonly stepLabels = ['Create', 'Review', 'Publish'];
   readonly contentTypes = CONTENT_TYPES;
   contentType: ContentType = 'video';
-  readonly today = new Date().toISOString().slice(0, 10);
+  get today() {
+    return this.nowInZone().slice(0, 10);
+  }
+
+  get isPast() {
+    if (this.publishMode !== 'schedule' || !this.scheduleDate || !this.scheduleTime) return false;
+    return `${this.scheduleDate}T${this.scheduleTime}` <= this.nowInZone();
+  }
   readonly timezones = Intl.supportedValuesOf('timeZone');
 
   title = '';
@@ -95,7 +102,7 @@ export class Create implements OnDestroy {
     const hasIdea = this.title.trim().length >= 5;
     const hasPlatform = this.selectedPlatforms.length > 0;
     const hasSchedule = this.publishMode === 'now' || (!!this.scheduleDate && !!this.scheduleTime);
-    return hasIdea && hasPlatform && hasSchedule;
+    return hasIdea && hasPlatform && hasSchedule && !this.isPast;
   }
 
   isAllowed(name: Platform) {
@@ -163,7 +170,12 @@ export class Create implements OnDestroy {
   async approve() {
     const request = this.buildRequest(this.finalCaption.trim());
     this.errorMessage.set('');
-    if (request.publishMode === 'schedule' && !this.editing && this.limits.scheduledLeft() < 1) {
+    if (this.isPast) {
+      this.toast.error('That date and time has passed. Choose a later one.');
+      return;
+    }
+    const alreadyScheduled = this.postsService.posts().some((p) => p.id === this.editingId && p.status === 'Scheduled');
+    if (request.publishMode === 'schedule' && !alreadyScheduled && this.limits.scheduledLeft() < 1) {
       this.toast.error('You have reached the scheduled posts limit for your plan. Upgrade to schedule more.');
       return;
     }
@@ -322,6 +334,10 @@ export class Create implements OnDestroy {
     this.editingId = edit.replaceId;
     this.ideaAtPreview = request.title;
     this.step.set(edit.startAt);
+  }
+
+  private nowInZone() {
+    return new Date().toLocaleString('sv-SE', { timeZone: this.timezone }).replace(' ', 'T').slice(0, 16);
   }
 
   private platformList() {

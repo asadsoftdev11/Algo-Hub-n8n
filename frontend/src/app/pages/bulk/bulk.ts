@@ -375,6 +375,12 @@ export class Bulk {
       return;
     }
 
+    const now = new Date().toLocaleString('sv-SE', { timeZone: this.state.timezone }).replace(' ', 'T').slice(0, 16);
+    if (approved.some((i) => `${i.row.date}T${i.row.time}` <= now)) {
+      this.errorMessage.set('Some approved posts have a time that has passed. Edit them and choose a later time.');
+      return;
+    }
+
     const discarded = this.discardedCount();
     const ok = await this.dialog.ask({
       title: approved.length === 0 ? 'Nothing is approved' : 'Schedule these posts?',

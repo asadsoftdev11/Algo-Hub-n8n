@@ -1,4 +1,4 @@
-<header class="sticky top-0 z-20 border-b border-white/10 backdrop-blur-lg transition-colors duration-300" [class]="scrolled() ? 'bg-emerald-800/70 shadow-lg' : 'bg-emerald-800'">
+<header class="sticky top-0 z-20 border-b border-white/10 backdrop-blur-lg transition-colors duration-300" [class]="scrolled() ? 'bg-emerald-800/95 shadow-lg' : 'bg-emerald-800'">
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
     <a routerLink="/" class="flex items-center gap-2 text-lg font-bold text-white">
       <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-300 text-emerald-900">A</span>
@@ -81,7 +81,7 @@
 />
 <div class="float-slow mx-auto w-full max-w-md rounded-2xl border border-white/30 bg-white/95 p-5 shadow-[0_24px_60px_rgba(2,44,34,0.45)] backdrop-blur-md md:ml-auto md:mr-0">
       <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Your idea</p>
-      <div class="mt-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700"><span class="typing">5 daily habits for a productive morning</span></div>
+      <div class="mt-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700"><span class="typing-loop">5 daily habits for a productive morning</span></div>
 
       <p class="mt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Publishing to</p>
       <div class="mt-1.5 flex flex-wrap gap-1.5">
@@ -109,7 +109,7 @@
 
 <section class="relative z-10 -my-16 flex h-32 flex-col justify-center">
   <p class="text-center text-sm font-semibold text-shimmer">Publish to your favourite platforms</p>
-  <div class="mask-x overflow-hidden py-9">
+  <div class="mask-x mx-auto max-w-4xl overflow-hidden py-9">
     <div class="marquee-track">
       @for (p of marquee; track $index) {
         <a [href]="p.url" target="_blank" rel="noopener" class="mx-2 flex items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-emerald-200 transition duration-300 hover:-translate-y-0.5 hover:scale-105 hover:shadow-[0_0_26px_rgba(190,242,100,0.9)] hover:ring-2 hover:ring-lime-400">
@@ -290,7 +290,7 @@
           height="572"
           loading="lazy"
           decoding="async"
-          class="art-blend art-fade-left pointer-events-none absolute inset-y-0 right-0 hidden h-full w-3/5 object-cover opacity-95 md:block"
+          class="art-blend art-fade-left pointer-events-none absolute inset-y-0 right-0 hidden h-full w-3/5 object-cover opacity-60 pan-slow md:block"
         />
         <div class="relative grid items-center gap-8 md:grid-cols-2">
         <div>

@@ -50,7 +50,7 @@ export interface SaveOptions {
 export class PostsService {
   readonly posts = signal<PostRecord[]>([
     { id: 1, title: 'Behind the scenes at our office',platforms: ['LinkedIn'], contentType: 'text', status: 'Draft', when: 'Not scheduled' },
-    { id: 2, title: 'Weekend offer announcement', platforms: ['Facebook', 'Instagram'], contentType: 'image', status: 'Scheduled',  when: '2026-11-12 10:00 (Asia/Karachi)' },
+    { id: 2, title: 'Weekend offer announcement', platforms: ['Facebook', 'Instagram'], contentType: 'image', status: 'Scheduled',  when: `${new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-CA')} 10:00 (Asia/Karachi)` },
     { id: 3, title: 'Three tips for better customer service', platforms: ['TikTok'], contentType: 'video', status: 'Processing', when: 'Publishing now' },
     { id: 4, title: '5 daily habits for a productive morning', platforms: ['TikTok', 'Instagram'], contentType: 'video', status: 'Published', when: 'Nov 8, 2026' },
     {

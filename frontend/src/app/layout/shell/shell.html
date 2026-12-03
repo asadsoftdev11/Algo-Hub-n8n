@@ -150,8 +150,8 @@
             class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700"
           >
             {{ link.label }}
-            @if (link.paidOnly && !auth.isSubscribed()) {
-              <span class="rounded-full bg-accent-300 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-900">Locked</span>
+            @if (lockLabel(link)) {
+              <span class="rounded-full bg-accent-300 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-900">{{ lockLabel(link) }}</span>
             }
           </a>
         }
