@@ -1,7 +1,8 @@
+import { authMessage } from '../../core/auth-error';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PasswordField } from '../../shared/password-field';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { AuthPanel } from '../../shared/auth-panel';
@@ -12,12 +13,9 @@ import { AuthPanel } from '../../shared/auth-panel';
   templateUrl: './reset-password.html',
 })
 export class ResetPassword {
-  private route = inject(ActivatedRoute);
   private router = inject(Router);
   private auth = inject(AuthService);
   private toast = inject(ToastService);
-
-  private token = this.route.snapshot.queryParamMap.get('token') ?? '';
 
   password = '';
   confirm = '';
@@ -37,11 +35,13 @@ export class ResetPassword {
     this.saving.set(true);
     this.errorMessage.set('');
     try {
-      await this.auth.resetPassword(this.token, this.password);
+      await this.auth.resetPassword(this.password);
       this.toast.success('Password updated. Please sign in.');
       await this.router.navigate(['/signin']);
-    } catch {
-      this.errorMessage.set('This link is no longer valid. Please request a new one.');
+    } catch (error) {
+      this.errorMessage.set(
+        authMessage(error, 'This link is no longer valid. Please request a new one.'),
+      );
     } finally {
       this.saving.set(false);
     }

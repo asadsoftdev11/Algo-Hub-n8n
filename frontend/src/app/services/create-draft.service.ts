@@ -16,7 +16,7 @@ export interface CreateSnapshot {
   step: 'form' | 'preview';
   preview: PreviewResult | null;
   ideaAtPreview: string;
-  editingId: number | null;
+  editingId: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

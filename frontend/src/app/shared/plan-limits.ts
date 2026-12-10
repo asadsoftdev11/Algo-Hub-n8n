@@ -10,5 +10,5 @@ export const PLAN_LIMITS: Record<Plan, PlanLimit> = {
   trial: { creations: 0, scheduled: 0, accounts: 0 },
   starter: { creations: 10, scheduled: 5, accounts: 1 },
   creator: { creations: 40, scheduled: 20, accounts: 3 },
-  business: { creations: 150, scheduled: 100, accounts: 10 },
+  business: { creations: 150, scheduled: 100, accounts: 6 },
 };

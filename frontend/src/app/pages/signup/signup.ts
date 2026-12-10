@@ -1,3 +1,4 @@
+import { authMessage } from '../../core/auth-error';
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -35,11 +36,18 @@ export class Signup {
     this.busy.set(true);
     this.errorMessage.set('');
     try {
-      await this.auth.signUp(this.fullName.trim(), this.email.trim(), this.password, this.company.trim());
-      this.toast.success('Account created. Welcome to AutoSocial AI!');
+      await this.auth.signUp(
+        this.fullName.trim(),
+        this.email.trim(),
+        this.password,
+        this.company.trim(),
+      );
+      this.toast.success('Account created. Check your email to verify it.');
       await this.router.navigate(['/verify-email']);
-    } catch {
-      this.errorMessage.set('We could not create your account. If you already have one, try signing in instead.');
+    } catch (error) {
+      this.errorMessage.set(
+        authMessage(error, 'We could not create your account. Please try again.'),
+      );
     } finally {
       this.busy.set(false);
     }

@@ -4,7 +4,14 @@ import { Router, RouterLink } from '@angular/router';
 import { AccountsService } from '../../services/accounts.service';
 import { AuthService } from '../../services/auth.service';
 import { CreateDraftService } from '../../services/create-draft.service';
-import { PendingEdit, Platform, PostRequest, PostsService, PreviewResult, PublishMode } from '../../services/posts.service';
+import {
+  PendingEdit,
+  Platform,
+  PostRequest,
+  PostsService,
+  PreviewResult,
+  PublishMode,
+} from '../../services/posts.service';
 import { PlatformIcon } from '../../shared/platform-icon';
 import { Icon } from '../../shared/icon';
 import { ToastService } from '../../services/toast.service';
@@ -56,6 +63,8 @@ export class Create implements OnDestroy {
     { name: 'Instagram', selected: false },
     { name: 'Facebook', selected: false },
     { name: 'LinkedIn', selected: false },
+    { name: 'YouTube', selected: false },
+    { name: 'X', selected: false },
   ];
 
   step = signal<Step>('form');
@@ -65,7 +74,7 @@ export class Create implements OnDestroy {
   currentStage = signal(0);
   errorMessage = signal('');
 
-  private editingId: number | null = null;
+  private editingId: string | null = null;
   private runId = 0;
   private ideaAtPreview = '';
 
@@ -95,7 +104,9 @@ export class Create implements OnDestroy {
   }
 
   get selectedPlatforms(): Platform[] {
-    return this.platforms.filter((p) => p.selected && this.isConnected(p.name) && this.isAllowed(p.name)).map((p) => p.name);
+    return this.platforms
+      .filter((p) => p.selected && this.isConnected(p.name) && this.isAllowed(p.name))
+      .map((p) => p.name);
   }
 
   get isValid() {
@@ -113,7 +124,9 @@ export class Create implements OnDestroy {
     this.contentType = type;
     const removed = this.platforms.filter((p) => p.selected && !this.isAllowed(p.name));
     if (removed.length > 0) {
-      this.toast.info(`${new Intl.ListFormat('en').format(removed.map((p) => p.name))} removed. A ${this.info.label.toLowerCase()} cannot go there.`);
+      this.toast.info(
+        `${new Intl.ListFormat('en').format(removed.map((p) => p.name))} removed. A ${this.info.label.toLowerCase()} cannot go there.`,
+      );
     }
     this.platforms.forEach((p) => {
       if (!this.isAllowed(p.name)) p.selected = false;
@@ -126,8 +139,10 @@ export class Create implements OnDestroy {
 
   async createPreview() {
     if (!this.isValid) return;
-        if (this.limits.creationsLeft() < 1) {
-      this.toast.error('You have used all your creations this month. Upgrade your plan to create more.');
+    if (this.limits.creationsLeft() < 1) {
+      this.toast.error(
+        'You have used all your creations this month. Upgrade your plan to create more.',
+      );
       return;
     }
     const ok = await this.dialog.ask({
@@ -146,25 +161,41 @@ export class Create implements OnDestroy {
     this.step.set('generating');
 
     try {
-      const result = await this.postsService.generatePreview(this.buildRequest(this.caption.trim()), (i) => {
-        if (run === this.runId) this.currentStage.set(i);
-      });
+      const result = await this.postsService.generatePreview(
+        this.buildRequest(this.caption.trim()),
+        (i) => {
+          if (run === this.runId) this.currentStage.set(i);
+        },
+      );
       if (run !== this.runId) return;
       this.preview.set(result);
       this.ideaAtPreview = this.title.trim();
       this.finalCaption = result.caption;
-        this.toast.success(`Your ${this.info.label.toLowerCase()} is ready to review`);
+      this.toast.success(`Your ${this.info.label.toLowerCase()} is ready to review`);
       this.step.set('preview');
     } catch {
       if (run !== this.runId) return;
-     this.errorMessage.set(`We could not create your ${this.info.label.toLowerCase()}. Please try again.`);
+      this.limits.refundCreations();
+      this.errorMessage.set(
+        `We could not create your ${this.info.label.toLowerCase()}. Please try again.`,
+      );
       this.step.set('form');
     }
   }
 
-  cancelGeneration() {
+  async cancelGeneration() {
+    const run = this.runId;
+    const ok = await this.dialog.ask({
+      title: 'Cancel this creation?',
+      message: 'It has already started, so it still counts as 1 creation.',
+      confirmText: 'Cancel creation',
+      cancelText: 'Keep waiting',
+      danger: true,
+    });
+    if (!ok || run !== this.runId || this.step() !== 'generating') return;
     this.runId++;
     this.step.set('form');
+    this.toast.info('Creation cancelled');
   }
 
   async approve() {
@@ -174,9 +205,17 @@ export class Create implements OnDestroy {
       this.toast.error('That date and time has passed. Choose a later one.');
       return;
     }
-    const alreadyScheduled = this.postsService.posts().some((p) => p.id === this.editingId && p.status === 'Scheduled');
-    if (request.publishMode === 'schedule' && !alreadyScheduled && this.limits.scheduledLeft() < 1) {
-      this.toast.error('You have reached the scheduled posts limit for your plan. Upgrade to schedule more.');
+    const alreadyScheduled = this.postsService
+      .posts()
+      .some((p) => p.id === this.editingId && p.status === 'Scheduled');
+    if (
+      request.publishMode === 'schedule' &&
+      !alreadyScheduled &&
+      this.limits.scheduledLeft() < 1
+    ) {
+      this.toast.error(
+        'You have reached the scheduled posts limit for your plan. Upgrade to schedule more.',
+      );
       return;
     }
     const label = this.info.label.toLowerCase();
@@ -197,29 +236,46 @@ export class Create implements OnDestroy {
     try {
       await this.postsService.publish(request, (i) => this.currentStage.set(i), this.saveOptions());
       this.outcome.set(request.publishMode === 'now' ? 'sent' : 'scheduled');
-      this.toast.success(now ? `Your ${label} was sent to ${this.platformList()}` : `Your ${label} was scheduled`);
+      this.toast.success(
+        now ? `Your ${label} was sent to ${this.platformList()}` : `Your ${label} was scheduled`,
+      );
       this.step.set('done');
-    } catch {
-      this.errorMessage.set('We could not send your post. Please try again.');
+    } catch (error) {
+      this.errorMessage.set(
+        error instanceof Error ? error.message : 'We could not send your post. Please try again.',
+      );
       this.step.set('preview');
     }
   }
 
-  saveDraft() {
-    this.postsService.saveDraft(this.buildRequest(this.finalCaption.trim()), this.saveOptions());
-    this.outcome.set('draft');
-    this.toast.success('Draft saved');
-    this.step.set('done');
+  async saveDraft() {
+    try {
+      await this.postsService.saveDraft(
+        this.buildRequest(this.finalCaption.trim()),
+        this.saveOptions(),
+      );
+      this.outcome.set('draft');
+      this.toast.success('Draft saved');
+      this.step.set('done');
+    } catch (error) {
+      this.toast.error(
+        error instanceof Error ? error.message : 'We could not save your draft. Please try again.',
+      );
+    }
   }
 
-   editDetails() {
+  editDetails() {
     this.caption = this.finalCaption;
     this.errorMessage.set('');
     this.step.set('form');
   }
 
   get canKeepResult() {
-    return this.preview() !== null && this.preview()?.contentType === this.contentType && this.title.trim() === this.ideaAtPreview;
+    return (
+      this.preview() !== null &&
+      this.preview()?.contentType === this.contentType &&
+      this.title.trim() === this.ideaAtPreview
+    );
   }
 
   keepResult() {
@@ -234,8 +290,10 @@ export class Create implements OnDestroy {
     const message = this.editing
       ? 'Leave without saving? The saved post stays as it was.'
       : `Discard this ${this.info.label.toLowerCase()}? It will not be saved or published.`;
-        const ok = await this.dialog.ask({
-      title: this.editing ? 'Leave without saving?' : `Discard this ${this.info.label.toLowerCase()}?`,
+    const ok = await this.dialog.ask({
+      title: this.editing
+        ? 'Leave without saving?'
+        : `Discard this ${this.info.label.toLowerCase()}?`,
       message,
       confirmText: this.editing ? 'Leave' : 'Discard',
       cancelText: 'Keep working',
@@ -337,7 +395,10 @@ export class Create implements OnDestroy {
   }
 
   private nowInZone() {
-    return new Date().toLocaleString('sv-SE', { timeZone: this.timezone }).replace(' ', 'T').slice(0, 16);
+    return new Date()
+      .toLocaleString('sv-SE', { timeZone: this.timezone })
+      .replace(' ', 'T')
+      .slice(0, 16);
   }
 
   private platformList() {
@@ -355,7 +416,8 @@ export class Create implements OnDestroy {
       platforms: this.selectedPlatforms,
       contentType: this.contentType,
       publishMode: this.publishMode,
-      scheduledAt: this.publishMode === 'schedule' ? `${this.scheduleDate}T${this.scheduleTime}` : null,
+      scheduledAt:
+        this.publishMode === 'schedule' ? `${this.scheduleDate}T${this.scheduleTime}` : null,
       timezone: this.timezone,
     };
   }

@@ -4,6 +4,8 @@ const BACKGROUNDS: Record<string, string> = {
   TikTok: 'bg-linear-to-br from-slate-700 to-black',
   LinkedIn: 'bg-linear-to-br from-sky-500 to-sky-800',
   Facebook: 'bg-linear-to-br from-blue-500 to-blue-700',
+  YouTube: 'bg-linear-to-br from-red-500 to-red-700',
+  X: 'bg-linear-to-br from-slate-700 to-black',
   Instagram: 'bg-linear-to-tr from-amber-300 via-pink-500 to-fuchsia-600',
 };
 
@@ -46,6 +48,13 @@ const BACKGROUNDS: Record<string, string> = {
           }
           @case ('LinkedIn') {
             <path d="M7 10v7M7 7v.01M11 10v7M11 12.5a2.5 2.5 0 0 1 5 0V17" />
+          }
+          @case ('YouTube') {
+            <rect x="3" y="6" width="18" height="12" rx="3.5" />
+            <path d="M10.5 9.5v5l4-2.5z" fill="currentColor" stroke="none" />
+          }
+          @case ('X') {
+            <path d="M5 5l14 14M19 5L5 19" />
           }
           @default {
             <circle cx="12" cy="12" r="6" />

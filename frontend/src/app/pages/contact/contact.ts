@@ -18,7 +18,12 @@ export class Contact {
 
   readonly embedded = this.route.snapshot.data['embedded'] === true;
   readonly contactEmail = 'support@algohub.com';
-  readonly topics = ['General question', 'Billing and plans', 'Technical problem', 'Account and data'];
+  readonly topics = [
+    'General question',
+    'Billing and plans',
+    'Technical problem',
+    'Account and data',
+  ];
 
   name = this.auth.user()?.name ?? '';
   email = this.auth.user()?.email ?? '';
@@ -32,15 +37,18 @@ export class Contact {
   faqs = [
     {
       question: 'What can I create?',
-      answer: 'Short AI videos, image posts such as quote cards, and readable text posts such as tips. You choose the type for each post and review it before anything is published.',
+      answer:
+        'Short AI videos, image posts such as quote cards, and readable text posts such as tips. You choose the type for each post and review it before anything is published.',
     },
     {
       question: 'What counts as a creation?',
-      answer: 'Each video, image post, or text post you create counts as one creation. Creating a new version counts again. Your dashboard shows how many you have left this month.',
+      answer:
+        'Each video, image post, or text post you create counts as one creation. Creating a new version counts again. Your dashboard shows how many you have left this month.',
     },
     {
       question: 'Which platforms can I publish to?',
-      answer: 'TikTok, LinkedIn, Facebook, and Instagram. You connect each one from the Accounts page. Videos can go to all four, image posts to Instagram, Facebook, and LinkedIn, and text posts to Facebook and LinkedIn.',
+      answer:
+        'TikTok, LinkedIn, Facebook, Instagram, YouTube (Shorts), and X. You connect each one from the Accounts page. Videos can go to all six, image posts to Instagram, Facebook, LinkedIn, and X, and text posts to Facebook, LinkedIn, and X.',
     },
     {
       question: 'Do you store my social media password?',
@@ -48,11 +56,13 @@ export class Contact {
     },
     {
       question: 'What does the free trial include?',
-      answer: 'The trial lets you watch the demo and see the plans. Creating, scheduling, and publishing posts needs a subscription.',
+      answer:
+        'The trial lets you watch the demo and see the plans. Creating, scheduling, and publishing posts needs a subscription.',
     },
     {
       question: 'Why did my post fail?',
-      answer: 'The most common reason is an expired connection. Reconnect the account on the Accounts page, then press Retry on the Posts page.',
+      answer:
+        'The most common reason is an expired connection. Reconnect the account on the Accounts page, then press Retry on the Posts page.',
     },
     {
       question: 'Can I change my plan later?',
@@ -73,7 +83,9 @@ export class Contact {
       this.sent.set(true);
       this.toast.success('Message sent. We will reply by email.');
     } catch {
-      this.errorMessage.set('We could not send your message. Please try again, or email us directly.');
+      this.errorMessage.set(
+        'We could not send your message. Please try again, or email us directly.',
+      );
     } finally {
       this.sending.set(false);
     }

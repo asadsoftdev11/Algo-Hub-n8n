@@ -13,7 +13,7 @@ export class VerifyEmail {
   readonly auth = inject(AuthService);
   private toast = inject(ToastService);
 
-  readonly email = this.auth.user()?.email ?? 'your email address';
+  readonly email = this.auth.pendingEmail() || this.auth.user()?.email || 'your email address';
   wait = signal(0);
   sending = signal(false);
   private timer?: ReturnType<typeof setInterval>;

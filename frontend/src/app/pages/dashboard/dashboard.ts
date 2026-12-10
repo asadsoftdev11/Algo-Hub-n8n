@@ -18,22 +18,42 @@ export class Dashboard {
   readonly limits = inject(LimitsService);
 
   accounts = this.accountsService.accounts;
-  recent = computed(() => this.postsService.posts().slice(0, 5));
-  scheduled = computed(() => this.postsService.posts().filter((p) => p.status === 'Scheduled'));
+  recent = this.postsService.recent;
+  scheduled = this.postsService.scheduled;
   scheduledDays = computed(() =>
     this.scheduled()
       .map((p) => (p.request?.scheduledAt ?? p.when).slice(0, 10))
       .filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)),
   );
 
-     stats = computed(() => {
-    const posts = this.postsService.posts();
-    const countOf = (status: PostStatus) => posts.filter((p) => p.status === status).length;
+  stats = computed(() => {
+    const counts = this.postsService.counts();
+    const countOf = (status: PostStatus) => counts[status];
     return [
-      { label: 'Total posts', value: posts.length, note: 'All posts you have created', accent: 'border-t-slate-700' },
-      { label: 'Published', value: countOf('Published'), note: 'Live on your accounts', accent: 'border-t-emerald-500' },
-      { label: 'Scheduled', value: countOf('Scheduled'), note: 'Going out later', accent: 'border-t-sky-500' },
-      { label: 'Needs attention', value: countOf('Failed'), note: 'Failed posts you can retry', accent: 'border-t-red-500' },
+      {
+        label: 'Total posts',
+        value: this.postsService.total(),
+        note: 'All posts you have created',
+        accent: 'border-t-slate-700',
+      },
+      {
+        label: 'Published',
+        value: countOf('Published'),
+        note: 'Live on your accounts',
+        accent: 'border-t-emerald-500',
+      },
+      {
+        label: 'Scheduled',
+        value: countOf('Scheduled'),
+        note: 'Going out later',
+        accent: 'border-t-sky-500',
+      },
+      {
+        label: 'Needs attention',
+        value: countOf('Failed'),
+        note: 'Failed posts you can retry',
+        accent: 'border-t-red-500',
+      },
     ];
   });
 

@@ -4,14 +4,28 @@
       <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Posts</h2>
       <p class="mt-1 text-sm text-slate-500">Every post and where it stands.</p>
     </div>
-    <a routerLink="/app/create" class="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+    <a
+      routerLink="/app/create"
+      class="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+    >
       + Create new post
     </a>
   </div>
 
   <div class="mt-6">
     <div class="relative w-full sm:w-72">
-      <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+      <svg
+        viewBox="0 0 24 24"
+        class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="M21 21l-4.3-4.3" />
+      </svg>
       <input
         type="search"
         [value]="query()"
@@ -25,9 +39,13 @@
   <div class="mt-3 flex flex-wrap gap-2">
     @for (f of filters; track f) {
       <button
-        (click)="activeFilter.set(f)"
+        (click)="select(f)"
         class="rounded-full border px-4 py-1.5 text-sm font-medium"
-        [class]="activeFilter() === f ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-400'"
+        [class]="
+          activeFilter() === f
+            ? 'border-emerald-600 bg-emerald-600 text-white'
+            : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-400'
+        "
       >
         {{ f }} ({{ count(f) }})
       </button>
@@ -35,14 +53,43 @@
   </div>
 
   <div class="mt-6 rounded-xl border border-slate-200 bg-white shadow-sm">
-    @if (shownPosts().length === 0) {
+    @if (failed()) {
+      <div class="px-5 py-12 text-center">
+        <p class="font-semibold text-slate-900">We could not load your posts</p>
+        <button
+          (click)="retryLoad()"
+          class="mt-4 rounded-lg border border-emerald-600 px-5 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+        >
+          Try again
+        </button>
+      </div>
+    } @else if (loading() && shownPosts().length === 0) {
+      <p class="px-5 py-12 text-center text-sm text-slate-500">Loading your posts...</p>
+    } @else if (shownPosts().length === 0) {
       <div class="flex flex-col items-center px-5 py-12 text-center">
         <div class="h-28 w-36 overflow-hidden rounded-xl bg-emerald-800">
-          <img src="images/review.webp" alt="" aria-hidden="true" width="1024" height="765" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+          <img
+            src="images/review.webp"
+            alt=""
+            aria-hidden="true"
+            width="1024"
+            height="765"
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover"
+          />
         </div>
-        <p class="mt-4 font-semibold text-slate-900">{{ query() ? 'No posts match your search' : 'No posts here yet' }}</p>
-        <p class="mt-1 text-sm text-slate-500">Create a post and it will appear here with its status.</p>
-        <a routerLink="/app/create" class="shine mt-4 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">Create a post</a>
+        <p class="mt-4 font-semibold text-slate-900">
+          {{ query() ? 'No posts match your search' : 'No posts here yet' }}
+        </p>
+        <p class="mt-1 text-sm text-slate-500">
+          Create a post and it will appear here with its status.
+        </p>
+        <a
+          routerLink="/app/create"
+          class="shine mt-4 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+          >Create a post</a
+        >
       </div>
     } @else {
       <div class="overflow-x-auto">
@@ -58,10 +105,14 @@
           </thead>
           <tbody>
             @for (p of shownPosts(); track p.id) {
-              <tr class="border-t border-slate-100 align-top transition-colors hover:bg-emerald-50/40">
+              <tr
+                class="border-t border-slate-100 align-top transition-colors hover:bg-emerald-50/40"
+              >
                 <td class="px-5 py-4">
                   <p class="font-medium text-slate-800">{{ p.title }}</p>
-                  <p class="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500"><app-icon [name]="p.contentType" [size]="12" />{{ info(p.contentType).label }}</p>
+                  <p class="mt-0.5 inline-flex items-center gap-1 text-xs text-slate-500">
+                    <app-icon [name]="p.contentType" [size]="12" />{{ info(p.contentType).label }}
+                  </p>
                   @if (p.error) {
                     <p class="mt-1 text-xs text-red-600">{{ p.error }}</p>
                   }
@@ -69,34 +120,91 @@
                 <td class="px-5 py-4">
                   <div class="flex flex-wrap gap-1">
                     @for (name of p.platforms; track name) {
-                      <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 py-0.5 pl-1 pr-2 text-xs text-slate-600"><app-platform-icon [name]="name" [size]="14" />{{ name }}</span>
+                      <span
+                        class="inline-flex items-center gap-1 rounded-full bg-slate-100 py-0.5 pl-1 pr-2 text-xs text-slate-600"
+                        ><app-platform-icon [name]="name" [size]="14" />{{ name }}</span
+                      >
                     }
                   </div>
                 </td>
                 <td class="px-5 py-4">
-                  <span class="rounded-full px-3 py-1 text-xs font-semibold" [class]="statusStyle[p.status]">{{ p.status }}</span>
+                  <span
+                    class="rounded-full px-3 py-1 text-xs font-semibold"
+                    [class]="statusStyle[p.status]"
+                    >{{ p.status }}</span
+                  >
                 </td>
                 <td class="px-5 py-4 text-slate-500">{{ p.when }}</td>
-                 <td class="px-5 py-4 text-right">
+                <td class="px-5 py-4 text-right">
                   <div class="flex flex-wrap justify-end gap-2">
                     @switch (p.status) {
                       @case ('Draft') {
-                        <button (click)="edit(p)" class="rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Continue editing</button>
-                        <button (click)="remove(p)" class="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50">Delete</button>
+                        <button
+                          (click)="edit(p)"
+                          class="rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                        >
+                          Continue editing
+                        </button>
+                        <button
+                          (click)="remove(p)"
+                          class="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
                       }
                       @case ('Scheduled') {
-                        <button (click)="edit(p)" class="rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Edit</button>
-                        <button (click)="cancelSchedule(p)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel schedule</button>
-                                               <button (click)="remove(p)" class="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50">Delete</button>
+                        <button
+                          (click)="edit(p)"
+                          class="rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          (click)="cancelSchedule(p)"
+                          class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Cancel schedule
+                        </button>
+                        <button
+                          (click)="remove(p)"
+                          class="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
                       }
                       @case ('Published') {
-                        <button (click)="duplicate(p)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Duplicate</button>
-                                                <button (click)="remove(p)" class="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50">Delete</button>
+                        <button
+                          (click)="duplicate(p)"
+                          class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Duplicate
+                        </button>
+                        <button
+                          (click)="remove(p)"
+                          class="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
                       }
                       @case ('Failed') {
-                        <button (click)="retry(p)" class="rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Retry</button>
-                        <button (click)="edit(p)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Edit</button>
-                        <button (click)="remove(p)" class="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50">Delete</button>
+                        <button
+                          (click)="retry(p)"
+                          class="rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                        >
+                          Retry
+                        </button>
+                        <button
+                          (click)="edit(p)"
+                          class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          (click)="remove(p)"
+                          class="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
                       }
                     }
                   </div>
@@ -106,6 +214,17 @@
           </tbody>
         </table>
       </div>
+      @if (hasMore()) {
+        <div class="border-t border-slate-100 p-4 text-center">
+          <button
+            (click)="loadMore()"
+            [disabled]="loading()"
+            class="rounded-lg border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            {{ loading() ? 'Loading...' : 'Load more' }}
+          </button>
+        </div>
+      }
     }
   </div>
 </div>

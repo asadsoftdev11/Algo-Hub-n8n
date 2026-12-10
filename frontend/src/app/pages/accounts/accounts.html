@@ -1,31 +1,63 @@
 <div class="mx-auto max-w-3xl">
   @if (returnTo) {
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-      <p class="text-sm text-emerald-900">Connect the accounts you need, then go back to {{ returnLabel }}. Your work is kept.</p>
-      <button (click)="goBack()" class="shine rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">Back to {{ returnLabel }}</button>
+    <div
+      class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3"
+    >
+      <p class="text-sm text-emerald-900">
+        Connect the accounts you need, then go back to {{ returnLabel }}. Your work is kept.
+      </p>
+      <button
+        (click)="goBack()"
+        class="shine rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+      >
+        Back to {{ returnLabel }}
+      </button>
     </div>
   }
   <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Connected accounts</h2>
-  <p class="mt-1 text-sm text-slate-500">Connect the accounts you want to publish to. You sign in on each platform's own page, so we never see your password.</p>
+  <p class="mt-1 text-sm text-slate-500">
+    Connect the accounts you want to publish to. You sign in on each platform's own page, so we
+    never see your password.
+  </p>
 
   <div class="mt-6 space-y-4">
     @for (a of accounts(); track a.platform) {
-      <div class="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white shadow-sm p-5 transition duration-200 hover:shadow-md">
+      <div
+        class="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white shadow-sm p-5 transition duration-200 hover:shadow-md"
+      >
         <div class="flex items-center gap-4">
           <app-platform-icon [name]="a.platform" [size]="44" />
           <div>
             <p class="font-semibold text-slate-900">{{ a.platform }}</p>
-            <span class="mt-1 inline-block rounded-full px-3 py-0.5 text-xs font-semibold" [class]="statusStyle[a.status]">{{ a.status }}</span>
+            <span
+              class="mt-1 inline-block rounded-full px-3 py-0.5 text-xs font-semibold"
+              [class]="statusStyle[a.status]"
+              >{{ a.status }}</span
+            >
           </div>
         </div>
 
         @if (a.status === 'Connected') {
-          <button (click)="disconnect(a.platform)" [disabled]="busy() !== null" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
+          <button
+            (click)="disconnect(a.platform)"
+            [disabled]="busy() !== null"
+            class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
             Disconnect
           </button>
         } @else {
-          <button (click)="connect(a.platform)" [disabled]="busy() !== null" class="shine rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
-            {{ busy() === a.platform ? 'Connecting...' : a.status === 'Expired' ? 'Reconnect' : 'Connect' }}
+          <button
+            (click)="connect(a.platform)"
+            [disabled]="busy() !== null"
+            class="shine rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{
+              busy() === a.platform
+                ? 'Connecting...'
+                : a.status === 'Expired'
+                  ? 'Reconnect'
+                  : 'Connect'
+            }}
           </button>
         }
       </div>
@@ -33,6 +65,7 @@
   </div>
 
   <p class="mt-6 text-xs text-slate-500">
-    You can disconnect an account at any time. Your access is only used to publish the posts you create.
+    You can disconnect an account at any time. Your access is only used to publish the posts you
+    create.
   </p>
 </div>

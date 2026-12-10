@@ -16,6 +16,8 @@ export class AccountsService {
     { platform: 'Instagram', status: 'Not connected' },
     { platform: 'Facebook', status: 'Not connected' },
     { platform: 'LinkedIn', status: 'Not connected' },
+    { platform: 'YouTube', status: 'Not connected' },
+    { platform: 'X', status: 'Not connected' },
   ]);
 
   private auth = inject(AuthService);
@@ -42,6 +44,8 @@ export class AccountsService {
   }
 
   private setStatus(platform: Platform, status: AccountStatus) {
-    this.accounts.update((list) => list.map((a) => (a.platform === platform ? { ...a, status } : a)));
+    this.accounts.update((list) =>
+      list.map((a) => (a.platform === platform ? { ...a, status } : a)),
+    );
   }
 }

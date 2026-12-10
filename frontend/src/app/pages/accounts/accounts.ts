@@ -28,7 +28,7 @@ export class Accounts {
   readonly returnTo = Object.hasOwn(this.returnPages, this.requested) ? this.requested : null;
   readonly returnLabel = this.returnTo ? this.returnPages[this.returnTo] : '';
   accounts = this.accountsService.accounts;
-      busy = signal<Platform | null>(null);
+  busy = signal<Platform | null>(null);
 
   statusStyle: Record<AccountStatus, string> = {
     Connected: 'bg-emerald-100 text-emerald-800',
@@ -42,7 +42,9 @@ export class Accounts {
 
   async connect(platform: Platform) {
     if (this.limits.accountsLeft() < 1) {
-      this.toast.error(`Your plan allows ${this.limits.limit().accounts} connected accounts. Upgrade to connect more.`);
+      this.toast.error(
+        `Your plan allows ${this.limits.limit().accounts} connected accounts. Upgrade to connect more.`,
+      );
       return;
     }
     this.busy.set(platform);
@@ -55,7 +57,7 @@ export class Accounts {
   }
 
   async disconnect(platform: Platform) {
-      const ok = await this.dialog.ask({
+    const ok = await this.dialog.ask({
       title: `Disconnect ${platform}?`,
       message: 'Scheduled posts for this account will not be sent.',
       confirmText: 'Disconnect',

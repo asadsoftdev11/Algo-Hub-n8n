@@ -20,7 +20,7 @@ export class Signin {
   password = '';
   errorMessage = signal('');
 
-   busy = signal(false);
+  busy = signal(false);
 
   async submit() {
     if (this.busy()) return;
@@ -30,7 +30,12 @@ export class Signin {
       await this.auth.signIn(this.email.trim(), this.password);
       this.toast.success('Signed in successfully');
       await this.router.navigate([this.auth.isSubscribed() ? '/app/create' : '/app/demo']);
-    } catch {
+    } catch (error) {
+      if (this.auth.isUnverified(error)) {
+        this.auth.pendingEmail.set(this.email.trim());
+        await this.router.navigate(['/verify-email']);
+        return;
+      }
       this.errorMessage.set('Email or password is incorrect.');
     } finally {
       this.busy.set(false);

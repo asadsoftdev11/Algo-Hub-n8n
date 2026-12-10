@@ -6,19 +6,37 @@
     <p class="font-semibold text-slate-900">Profile</p>
     <div class="mt-4 flex items-center gap-4">
       @if (avatar) {
-        <img [src]="avatar" alt="Your profile photo" class="h-16 w-16 rounded-full object-cover ring-2 ring-emerald-100" />
+        <img
+          [src]="avatar"
+          alt="Your profile photo"
+          class="h-16 w-16 rounded-full object-cover ring-2 ring-emerald-100"
+        />
       } @else {
-        <div class="flex h-16 w-16 items-center justify-center rounded-full bg-accent-300 text-xl font-bold text-emerald-900">{{ (name || 'U')[0].toUpperCase() }}</div>
+        <div
+          class="flex h-16 w-16 items-center justify-center rounded-full bg-accent-300 text-xl font-bold text-emerald-900"
+        >
+          {{ (name || 'U')[0].toUpperCase() }}
+        </div>
       }
       <div>
-        <label class="cursor-pointer rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+        <label
+          class="cursor-pointer rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
           Choose photo
           <input type="file" accept="image/*" (change)="onPhotoSelected($event)" class="hidden" />
         </label>
         @if (avatar) {
-          <button type="button" (click)="removePhoto()" class="ml-2 text-sm font-medium text-slate-500 hover:text-red-600">Remove</button>
+          <button
+            type="button"
+            (click)="removePhoto()"
+            class="ml-2 text-sm font-medium text-slate-500 hover:text-red-600"
+          >
+            Remove
+          </button>
         }
-        <p class="mt-2 text-xs text-slate-500">JPG or PNG. It is saved when you click Save changes.</p>
+        <p class="mt-2 text-xs text-slate-500">
+          JPG or PNG. It is saved when you click Save changes.
+        </p>
         @if (photoError()) {
           <p class="mt-1 text-xs text-red-600">{{ photoError() }}</p>
         }
@@ -27,26 +45,43 @@
     <div class="mt-4 space-y-4">
       <div>
         <label class="mb-1 block text-sm font-medium text-slate-700">Name</label>
-        <input type="text" [(ngModel)]="name" (ngModelChange)="profileSaved.set(false)"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input
+          type="text"
+          [(ngModel)]="name"
+          (ngModelChange)="profileSaved.set(false)"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
       </div>
       <div>
         <label class="mb-1 block text-sm font-medium text-slate-700">Business or brand</label>
-        <input type="text" [(ngModel)]="company" (ngModelChange)="profileSaved.set(false)" placeholder="Optional"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input
+          type="text"
+          [(ngModel)]="company"
+          (ngModelChange)="profileSaved.set(false)"
+          placeholder="Optional"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
       </div>
       <div>
-        <label class="mb-1 block text-sm font-medium text-slate-700">Default timezone for scheduling</label>
-        <select [(ngModel)]="timezone" (ngModelChange)="profileSaved.set(false)"
-          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+        <label class="mb-1 block text-sm font-medium text-slate-700"
+          >Default timezone for scheduling</label
+        >
+        <select
+          [(ngModel)]="timezone"
+          (ngModelChange)="profileSaved.set(false)"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+        >
           @for (zone of timezones; track zone) {
             <option [value]="zone">{{ zone }}</option>
           }
         </select>
       </div>
       <div class="flex items-center gap-3">
-        <button (click)="saveProfile()" [disabled]="name.trim().length < 2"
-          class="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
+        <button
+          (click)="saveProfile()"
+          [disabled]="name.trim().length < 2"
+          class="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
           Save changes
         </button>
         @if (profileSaved()) {
@@ -62,26 +97,42 @@
     <form (ngSubmit)="changeEmail()" class="mt-4 space-y-4">
       <div>
         <label class="mb-1 block text-sm font-medium text-slate-700">New email</label>
-        <input name="newEmail" type="email" autocomplete="email" [(ngModel)]="newEmail" placeholder="new@example.com"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input
+          name="newEmail"
+          type="email"
+          autocomplete="email"
+          [(ngModel)]="newEmail"
+          placeholder="new@example.com"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
       </div>
       <div>
         <label class="mb-1 block text-sm font-medium text-slate-700">Your password</label>
         <app-password-field>
-        <input name="emailPassword" type="password" autocomplete="current-password" [(ngModel)]="emailPassword"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </app-password-field>
+          <input
+            name="emailPassword"
+            type="password"
+            autocomplete="current-password"
+            [(ngModel)]="emailPassword"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+        </app-password-field>
       </div>
       @if (emailError()) {
         <p class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ emailError() }}</p>
       }
       <div class="flex items-center gap-3">
-        <button type="submit" [disabled]="!canChangeEmail"
-          class="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
+        <button
+          type="submit"
+          [disabled]="!canChangeEmail"
+          class="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
           Update email
         </button>
         @if (emailChanged()) {
-          <span class="text-sm text-emerald-700">Email updated.</span>
+          <span class="text-sm text-emerald-700"
+            >Confirmation sent. Check your old and new email.</span
+          >
         }
       </div>
     </form>
@@ -93,23 +144,39 @@
       <div>
         <label class="mb-1 block text-sm font-medium text-slate-700">Current password</label>
         <app-password-field>
-        <input name="currentPassword" type="password" autocomplete="current-password" [(ngModel)]="currentPassword"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </app-password-field>
+          <input
+            name="currentPassword"
+            type="password"
+            autocomplete="current-password"
+            [(ngModel)]="currentPassword"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+        </app-password-field>
       </div>
       <div>
         <label class="mb-1 block text-sm font-medium text-slate-700">New password</label>
         <app-password-field>
-        <input name="newPassword" type="password" autocomplete="new-password" [(ngModel)]="newPassword" placeholder="At least 8 characters"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </app-password-field>
+          <input
+            name="newPassword"
+            type="password"
+            autocomplete="new-password"
+            [(ngModel)]="newPassword"
+            placeholder="At least 8 characters"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+        </app-password-field>
       </div>
       <div>
         <label class="mb-1 block text-sm font-medium text-slate-700">Confirm new password</label>
         <app-password-field>
-        <input name="confirmPassword" type="password" autocomplete="new-password" [(ngModel)]="confirmPassword"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </app-password-field>
+          <input
+            name="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            [(ngModel)]="confirmPassword"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+        </app-password-field>
         @if (passwordMismatch) {
           <p class="mt-1 text-xs text-red-600">Passwords do not match.</p>
         }
@@ -118,8 +185,11 @@
         <p class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ passwordError() }}</p>
       }
       <div class="flex items-center gap-3">
-        <button type="submit" [disabled]="!canChangePassword"
-          class="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
+        <button
+          type="submit"
+          [disabled]="!canChangePassword"
+          class="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
           Update password
         </button>
         @if (passwordChanged()) {
@@ -129,15 +199,25 @@
     </form>
   </div>
 
-  <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white shadow-sm p-6">
+  <div
+    class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white shadow-sm p-6"
+  >
     <div>
       <p class="font-semibold text-slate-900">Plan</p>
       <p class="mt-1 text-sm text-slate-500">You are on the {{ planLabel }}.</p>
     </div>
     @if (auth.isSubscribed()) {
-      <button (click)="cancelPlan()" class="ml-auto rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-red-200 hover:text-red-600">Cancel plan</button>
+      <button
+        (click)="cancelPlan()"
+        class="ml-auto rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-red-200 hover:text-red-600"
+      >
+        Cancel plan
+      </button>
     }
-    <a routerLink="/app/upgrade" class="rounded-lg border border-emerald-600 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+    <a
+      routerLink="/app/upgrade"
+      class="rounded-lg border border-emerald-600 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+    >
       Change plan
     </a>
   </div>
@@ -146,14 +226,26 @@
     <p class="font-semibold text-slate-900">Your data</p>
     <p class="mt-1 text-sm text-slate-500">
       Read how we use your information in the
-      <a routerLink="/privacy" target="_blank" class="font-semibold text-emerald-700 hover:underline">Privacy Policy</a>.
-      To stop us publishing to an account, disconnect it on the
-      <a routerLink="/app/accounts" class="font-semibold text-emerald-700 hover:underline">Accounts</a> page.
+      <a
+        routerLink="/privacy"
+        target="_blank"
+        class="font-semibold text-emerald-700 hover:underline"
+        >Privacy Policy</a
+      >. To stop us publishing to an account, disconnect it on the
+      <a routerLink="/app/accounts" class="font-semibold text-emerald-700 hover:underline"
+        >Accounts</a
+      >
+      page.
     </p>
     @if (deletionRequested()) {
-      <p class="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Your deletion request has been received.</p>
+      <p class="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        Your deletion request has been received.
+      </p>
     } @else {
-      <button (click)="requestDeletion()" class="mt-4 rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
+      <button
+        (click)="requestDeletion()"
+        class="mt-4 rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+      >
         Request account and data deletion
       </button>
     }

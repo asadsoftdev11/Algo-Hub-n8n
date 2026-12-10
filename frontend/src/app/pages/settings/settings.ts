@@ -1,3 +1,4 @@
+import { authMessage } from '../../core/auth-error';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PasswordField } from '../../shared/password-field';
@@ -52,10 +53,15 @@ export class Settings {
   }
 
   get canChangePassword() {
-    return this.currentPassword !== '' && this.newPassword.length >= 8 && this.confirmPassword !== '' && !this.passwordMismatch;
+    return (
+      this.currentPassword !== '' &&
+      this.newPassword.length >= 8 &&
+      this.confirmPassword !== '' &&
+      !this.passwordMismatch
+    );
   }
 
-    onPhotoSelected(event: Event) {
+  onPhotoSelected(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
     this.photoError.set('');
     if (!file) return;
@@ -107,9 +113,14 @@ export class Settings {
       this.newEmail = '';
       this.emailPassword = '';
       this.emailChanged.set(true);
-      this.toast.success('Email updated');
-    } catch {
-      this.emailError.set('We could not change your email. Check your password, and make sure the new address is not already in use.');
+      this.toast.success('Confirmation sent. Check your old and new email.');
+    } catch (error) {
+      this.emailError.set(
+        authMessage(
+          error,
+          'We could not change your email. Make sure the new address is not already in use.',
+        ),
+      );
     }
   }
 
@@ -123,13 +134,15 @@ export class Settings {
       this.confirmPassword = '';
       this.passwordChanged.set(true);
       this.toast.success('Password updated');
-    } catch {
-      this.passwordError.set('Your current password is not correct. Please try again.');
+    } catch (error) {
+      this.passwordError.set(
+        authMessage(error, 'We could not change your password. Please try again.'),
+      );
     }
   }
-  
+
   async cancelPlan() {
-      const ok = await this.dialog.ask({
+    const ok = await this.dialog.ask({
       title: 'Cancel your plan?',
       message: 'You will go back to the free trial and lose access to publishing.',
       confirmText: 'Cancel plan',
@@ -137,20 +150,17 @@ export class Settings {
       danger: true,
     });
     if (!ok) return;
-    await this.auth.cancelSubscription();
-    this.toast.info('Your plan was cancelled');
+    this.toast.info('Plan changes open soon. Please contact support to cancel.');
   }
 
   async requestDeletion() {
-      const ok = await this.dialog.ask({
+    const ok = await this.dialog.ask({
       title: 'Delete your account and data?',
       message: 'This cannot be undone.',
       confirmText: 'Request deletion',
       danger: true,
     });
     if (!ok) return;
-    await this.auth.requestDataDeletion();
-    this.deletionRequested.set(true);
-    this.toast.info('Deletion request received');
+    this.toast.info('Account deletion opens soon. Please contact support to delete your data.');
   }
 }

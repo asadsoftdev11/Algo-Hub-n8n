@@ -1,35 +1,91 @@
-<header class="sticky top-0 z-20 border-b border-white/10 backdrop-blur-lg transition-colors duration-300" [class]="scrolled() ? 'bg-emerald-800/95 shadow-lg' : 'bg-emerald-800'">
+<header
+  class="sticky top-0 z-20 border-b border-white/10 backdrop-blur-lg transition-colors duration-300"
+  [class]="scrolled() ? 'bg-emerald-800/95 shadow-lg' : 'bg-emerald-800'"
+>
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
     <a routerLink="/" class="flex items-center gap-2 text-lg font-bold text-white">
-      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-300 text-emerald-900">A</span>
+      <span
+        class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-300 text-emerald-900"
+        >A</span
+      >
       AutoSocial AI
     </a>
     <nav class="hidden items-center gap-1 text-sm font-medium md:flex">
-      <a href="#how" class="rounded-lg px-4 py-2 text-emerald-50 transition hover:bg-white/10">How it works</a>
-      <a href="#features" class="rounded-lg px-4 py-2 text-emerald-50 transition hover:bg-white/10">Features</a>
-      <a href="#pricing" class="rounded-lg px-4 py-2 text-emerald-50 transition hover:bg-white/10">Pricing</a>
-      <a routerLink="/contact" class="rounded-lg px-4 py-2 text-emerald-50 transition hover:bg-white/10">Contact</a>
+      <a href="#how" class="rounded-lg px-4 py-2 text-emerald-50 transition hover:bg-white/10"
+        >How it works</a
+      >
+      <a href="#features" class="rounded-lg px-4 py-2 text-emerald-50 transition hover:bg-white/10"
+        >Features</a
+      >
+      <a href="#pricing" class="rounded-lg px-4 py-2 text-emerald-50 transition hover:bg-white/10"
+        >Pricing</a
+      >
+      <a
+        routerLink="/contact"
+        class="rounded-lg px-4 py-2 text-emerald-50 transition hover:bg-white/10"
+        >Contact</a
+      >
     </nav>
     <div class="flex items-center gap-3">
-      <a routerLink="/signin" [hidden]="auth.isLoggedIn()" class="hidden rounded-lg px-4 py-2 text-sm font-medium text-emerald-50 transition hover:bg-white/10 sm:inline">Sign in</a>
-      <a [routerLink]="auth.isLoggedIn() ? '/app' : '/signup'" class="rounded-lg bg-accent-300 px-4 py-2 text-sm font-semibold text-emerald-900 transition hover:bg-accent-200">{{ auth.isLoggedIn() ? 'Open app' : 'Get started' }}</a>
-      <button (click)="menuOpen.set(!menuOpen())" aria-label="Open menu"
-        class="rounded-lg border border-white/20 px-3 py-1.5 text-lg leading-none text-white md:hidden">☰</button>
+      <a
+        routerLink="/signin"
+        [hidden]="auth.isLoggedIn()"
+        class="hidden rounded-lg px-4 py-2 text-sm font-medium text-emerald-50 transition hover:bg-white/10 sm:inline"
+        >Sign in</a
+      >
+      <a
+        [routerLink]="auth.isLoggedIn() ? '/app' : '/signup'"
+        class="rounded-lg bg-accent-300 px-4 py-2 text-sm font-semibold text-emerald-900 transition hover:bg-accent-200"
+        >{{ auth.isLoggedIn() ? 'Open app' : 'Get started' }}</a
+      >
+      <button
+        (click)="menuOpen.set(!menuOpen())"
+        aria-label="Open menu"
+        class="rounded-lg border border-white/20 px-3 py-1.5 text-lg leading-none text-white md:hidden"
+      >
+        ☰
+      </button>
     </div>
   </div>
 
   @if (menuOpen()) {
     <nav class="space-y-1 border-t border-white/10 bg-emerald-800 px-6 py-3 md:hidden">
-      <a href="#how" (click)="menuOpen.set(false)" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-50">How it works</a>
-      <a href="#features" (click)="menuOpen.set(false)" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-50">Features</a>
-      <a href="#pricing" (click)="menuOpen.set(false)" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-50">Pricing</a>
-      <a routerLink="/contact" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-50">Contact</a>
-      <a routerLink="/signin" [hidden]="auth.isLoggedIn()" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-50">Sign in</a>
+      <a
+        href="#how"
+        (click)="menuOpen.set(false)"
+        class="block rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-50"
+        >How it works</a
+      >
+      <a
+        href="#features"
+        (click)="menuOpen.set(false)"
+        class="block rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-50"
+        >Features</a
+      >
+      <a
+        href="#pricing"
+        (click)="menuOpen.set(false)"
+        class="block rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-50"
+        >Pricing</a
+      >
+      <a
+        routerLink="/contact"
+        class="block rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-50"
+        >Contact</a
+      >
+      <a
+        routerLink="/signin"
+        [hidden]="auth.isLoggedIn()"
+        class="block rounded-lg px-3 py-2.5 text-sm font-medium text-emerald-50"
+        >Sign in</a
+      >
     </nav>
   }
 </header>
 
- <section class="relative overflow-hidden bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-800">
+<section
+  class="relative overflow-hidden bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-800"
+>
   <video
     #heroVideo
     autoplay
@@ -39,67 +95,117 @@
     [muted]="true"
     (loadedmetadata)="heroVideo.muted = true; heroVideo.volume = 0"
     aria-hidden="true"
-    class="hero-video pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55" >
+    class="hero-video pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+  >
     <source src="hero-bg.mp4" type="video/mp4" />
   </video>
-  <div class="pointer-events-none absolute inset-0 bg-linear-to-r from-emerald-950/80 via-emerald-900/45 to-emerald-950/60"></div>
+  <div
+    class="pointer-events-none absolute inset-0 bg-linear-to-r from-emerald-950/80 via-emerald-900/45 to-emerald-950/60"
+  ></div>
 
-  <div class="pointer-events-none absolute inset-0 opacity-[0.07]" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
-  <div class="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl"></div>
-  <div class="drift-fast pointer-events-none absolute -bottom-20 left-1/4 h-72 w-72 rounded-full bg-accent-300/20 blur-3xl"></div>
+  <div
+    class="pointer-events-none absolute inset-0 opacity-[0.07]"
+    style="
+      background-image: radial-gradient(#ffffff 1px, transparent 1px);
+      background-size: 24px 24px;
+    "
+  ></div>
+  <div
+    class="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl"
+  ></div>
+  <div
+    class="drift-fast pointer-events-none absolute -bottom-20 left-1/4 h-72 w-72 rounded-full bg-accent-300/20 blur-3xl"
+  ></div>
 
   <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-28 pt-20 md:grid-cols-2">
     <div>
-      <span class="inline-block rounded-full bg-accent-300 px-3 py-1 text-xs font-semibold text-emerald-900">AI social media automation</span>
+      <span
+        class="inline-block rounded-full bg-accent-300 px-3 py-1 text-xs font-semibold text-emerald-900"
+        >AI social media automation</span
+      >
       <h1 class="fade-up mt-4 text-4xl font-extrabold leading-tight text-white md:text-5xl">
         One idea, <span class="text-shimmer">published everywhere</span>
       </h1>
       <p class="mt-4 text-lg text-emerald-50/90">
-        Type one topic. AI writes the post, creates the video or image, and publishes it to your social media on your schedule. You review everything before it goes out.
+        Type one topic. AI writes the post, creates the video or image, and publishes it to your
+        social media on your schedule. You review everything before it goes out.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a [routerLink]="auth.isLoggedIn() ? '/app' : '/signup'" class="rounded-lg bg-accent-300 px-5 py-2.5 text-sm font-semibold text-emerald-900 transition hover:bg-accent-200">{{ auth.isLoggedIn() ? 'Go to your app' : 'Create your account' }}</a>
-        <a href="#how" class="rounded-lg border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">See how it works</a>
+        <a
+          [routerLink]="auth.isLoggedIn() ? '/app' : '/signup'"
+          class="shine rounded-lg bg-accent-300 px-5 py-2.5 text-sm font-semibold text-emerald-900 transition hover:bg-accent-200"
+          >{{ auth.isLoggedIn() ? 'Go to your app' : 'Create your account' }}</a
+        >
+        <a
+          href="#how"
+          class="rounded-lg border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+          >See how it works</a
+        >
       </div>
-      <p class="mt-3 text-xs text-emerald-100/80">A free account includes the demo. Publishing needs a plan.</p>
+      <p class="mt-3 text-xs text-emerald-100/80">
+        A free account includes the demo. Publishing needs a plan.
+      </p>
 
       <ul class="mt-8 grid gap-3 text-sm text-emerald-50 sm:grid-cols-3">
-        <li class="flex items-center gap-2"><span class="text-accent-300">✓</span> Official platform logins</li>
-        <li class="flex items-center gap-2"><span class="text-accent-300">✓</span> You approve every post</li>
-        <li class="flex items-center gap-2"><span class="text-accent-300">✓</span> Schedule with timezone</li>
+        <li class="flex items-center gap-2">
+          <span class="text-accent-300">✓</span> Official platform logins
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="text-accent-300">✓</span> You approve every post
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="text-accent-300">✓</span> Schedule with timezone
+        </li>
       </ul>
     </div>
 
-  <img
-  src="images/review.webp"
-  alt=""
-  aria-hidden="true"
-  width="1024"
-  height="765"
-  decoding="async"
-  class="art-blend art-fade float-lively pointer-events-none absolute -right-16 -top-14 hidden w-72 max-w-none md:block"
-/>
-<div class="float-slow mx-auto w-full max-w-md rounded-2xl border border-white/30 bg-white/95 p-5 shadow-[0_24px_60px_rgba(2,44,34,0.45)] backdrop-blur-md md:ml-auto md:mr-0">
+    <img
+      src="images/review.webp"
+      alt=""
+      aria-hidden="true"
+      width="1024"
+      height="765"
+      decoding="async"
+      class="art-blend art-fade float-lively pointer-events-none absolute -right-16 -top-14 hidden w-72 max-w-none md:block"
+    />
+    <div
+      class="float-slow mx-auto w-full max-w-md rounded-2xl border border-white/30 bg-white/95 p-5 shadow-[0_24px_60px_rgba(2,44,34,0.45)] backdrop-blur-md md:ml-auto md:mr-0"
+    >
       <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Your idea</p>
-      <div class="mt-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700"><span class="typing-loop">5 daily habits for a productive morning</span></div>
+      <div
+        class="mt-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700"
+      >
+        <span class="typing-loop">5 daily habits for a productive morning</span>
+      </div>
 
-      <p class="mt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Publishing to</p>
+      <p class="mt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        Publishing to
+      </p>
       <div class="mt-1.5 flex flex-wrap gap-1.5">
         @for (p of platforms; track p.name) {
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 py-0.5 pl-1.5 pr-2.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200/60"><app-platform-icon [name]="p.name" [size]="14" />{{ p.name }}</span>
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 py-0.5 pl-1.5 pr-2.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200/60"
+            ><app-platform-icon [name]="p.name" [size]="14" />{{ p.name }}</span
+          >
         }
       </div>
 
       <ul class="mt-4 space-y-2.5 text-sm">
         @for (s of progress; track s.label; let i = $index) {
           <li class="fade-up flex items-center gap-2.5" [style.animation-delay.ms]="2200 + i * 450">
-            <span class="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold" [class]="s.badge">{{ s.icon }}</span>
+            <span
+              class="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold"
+              [class]="s.badge"
+              >{{ s.icon }}</span
+            >
             <span class="text-slate-700">{{ s.label }}</span>
           </li>
         }
       </ul>
 
-      <div class="mt-4 flex items-center justify-between rounded-lg bg-emerald-50/70 px-3.5 py-2.5 text-xs">
+      <div
+        class="mt-4 flex items-center justify-between rounded-lg bg-emerald-50/70 px-3.5 py-2.5 text-xs"
+      >
         <span class="font-medium text-slate-500">Scheduled for</span>
         <span class="font-semibold text-emerald-900">Tomorrow, 10:30 AM</span>
       </div>
@@ -112,7 +218,12 @@
   <div class="mask-x mx-auto max-w-4xl overflow-hidden py-9">
     <div class="marquee-track">
       @for (p of marquee; track $index) {
-        <a [href]="p.url" target="_blank" rel="noopener" class="mx-2 flex items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-emerald-200 transition duration-300 hover:-translate-y-0.5 hover:scale-105 hover:shadow-[0_0_26px_rgba(190,242,100,0.9)] hover:ring-2 hover:ring-lime-400">
+        <a
+          [href]="p.url"
+          target="_blank"
+          rel="noopener"
+          class="mx-2 flex items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-emerald-200 transition duration-300 hover:-translate-y-0.5 hover:scale-105 hover:shadow-[0_0_26px_rgba(190,242,100,0.9)] hover:ring-2 hover:ring-lime-400"
+        >
           <app-platform-icon [name]="p.name" [size]="24" />
           {{ p.name }}
         </a>
@@ -121,8 +232,12 @@
   </div>
 </section>
 
-<section class="relative overflow-hidden bg-linear-to-br from-emerald-700 via-emerald-700 to-teal-600 pb-20 pt-36">
-  <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-accent-300/15 blur-3xl"></div>
+<section
+  class="relative overflow-hidden bg-linear-to-br from-emerald-700 via-emerald-700 to-teal-600 pb-20 pt-36"
+>
+  <div
+    class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-accent-300/15 blur-3xl"
+  ></div>
   <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-2">
     <div class="relative">
       <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -143,14 +258,22 @@
     </div>
 
     <div>
-      <span class="inline-block rounded-full bg-accent-300 px-3 py-1 text-xs font-semibold text-emerald-900">One idea, many posts</span>
-      <h2 class="mt-4 text-3xl font-extrabold text-white">Write it once. We prepare it for every platform.</h2>
+      <span
+        class="inline-block rounded-full bg-accent-300 px-3 py-1 text-xs font-semibold text-emerald-900"
+        >One idea, many posts</span
+      >
+      <h2 class="mt-4 text-3xl font-extrabold text-white">
+        Write it once. We prepare it for every platform.
+      </h2>
       <p class="mt-3 text-emerald-50/90">
-        Your idea becomes a video, an image post, or a text post. You review it, then it goes out to each platform you choose, at the time you choose.
+        Your idea becomes a video, an image post, or a text post. You review it, then it goes out to
+        each platform you choose, at the time you choose.
       </p>
       <div class="mt-6 flex flex-wrap gap-2">
         @for (p of platforms; track p.name) {
-          <span class="inline-flex items-center gap-2 rounded-full bg-white/10 py-1.5 pl-2 pr-4 text-sm font-medium text-white ring-1 ring-white/20 backdrop-blur">
+          <span
+            class="inline-flex items-center gap-2 rounded-full bg-white/10 py-1.5 pl-2 pr-4 text-sm font-medium text-white ring-1 ring-white/20 backdrop-blur"
+          >
             <app-platform-icon [name]="p.name" [size]="22" />
             {{ p.name }}
           </span>
@@ -161,15 +284,28 @@
 </section>
 
 <section class="relative overflow-hidden bg-white py-16">
-  <div class="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl"></div>
-  <div class="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-accent-300/20 blur-3xl"></div>
+  <div
+    class="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl"
+  ></div>
+  <div
+    class="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-accent-300/20 blur-3xl"
+  ></div>
   <div class="relative mx-auto max-w-6xl px-6">
-    <h2 class="text-center text-3xl font-extrabold tracking-tight text-slate-900">Create any kind of post</h2>
-    <p class="mx-auto mt-3 max-w-2xl text-center text-sm text-slate-600">Choose what you need. Each type goes only to the platforms that accept it.</p>
+    <h2 class="reveal text-center text-3xl font-extrabold tracking-tight text-slate-900">
+      Create any kind of post
+    </h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-sm text-slate-600">
+      Choose what you need. Each type goes only to the platforms that accept it.
+    </p>
     <div class="mt-10 grid gap-6 md:grid-cols-3">
       @for (t of contentTypes; track t.id) {
-        <div class="reveal rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
-          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><app-icon [name]="t.id" [size]="22" /></span>
+        <div
+          class="reveal rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+        >
+          <span
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"
+            ><app-icon [name]="t.id" [size]="22"
+          /></span>
           <h3 class="mt-4 text-lg font-bold text-slate-900">{{ t.label }}</h3>
           <p class="mt-1 text-sm text-slate-600">{{ t.description }}</p>
           <div class="mt-4 flex gap-1.5">
@@ -185,11 +321,19 @@
 
 <section id="how" class="bg-slate-50 py-16">
   <div class="mx-auto max-w-6xl px-6">
-    <h2 class="text-center text-3xl font-extrabold tracking-tight text-slate-900">How it works</h2>
+    <h2 class="reveal text-center text-3xl font-extrabold tracking-tight text-slate-900">
+      How it works
+    </h2>
     <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       @for (s of steps; track s.title; let i = $index) {
-        <div class="rounded-xl border border-slate-200 bg-white shadow-sm p-6 transition duration-200 reveal hover:-translate-y-1 hover:shadow-lg">
-          <div class="h-9 w-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center">{{ i + 1 }}</div>
+        <div
+          class="rounded-xl border border-slate-200 bg-white shadow-sm p-6 transition duration-200 reveal hover:-translate-y-1 hover:shadow-lg"
+        >
+          <div
+            class="h-9 w-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center"
+          >
+            {{ i + 1 }}
+          </div>
           <h3 class="mt-4 font-bold text-slate-900">{{ s.title }}</h3>
           <p class="mt-2 text-sm text-slate-600">{{ s.text }}</p>
         </div>
@@ -201,30 +345,54 @@
 <section class="bg-slate-50 py-16">
   <div class="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-2">
     <div>
-      <span class="inline-block rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">Business plan</span>
-      <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900">Plan a whole month from one spreadsheet</h2>
+      <span
+        class="inline-block rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700"
+        >Business plan</span
+      >
+      <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900">
+        Plan a whole month from one spreadsheet
+      </h2>
       <p class="mt-3 text-slate-600">
-        Add your topics, dates, times, and post types (video, image, or text) to a spreadsheet and upload it. A preview is created for each row, and you approve the ones you like before anything is scheduled.
+        Add your topics, dates, times, and post types (video, image, or text) to a spreadsheet and
+        upload it. A preview is created for each row, and you approve the ones you like before
+        anything is scheduled.
       </p>
       <ul class="mt-6 space-y-3 text-sm text-slate-700">
-        <li class="flex gap-3"><span class="font-bold text-emerald-600">1</span> Upload a CSV with your topics and dates</li>
-        <li class="flex gap-3"><span class="font-bold text-emerald-600">2</span> Fix any mistakes right in the table</li>
-        <li class="flex gap-3"><span class="font-bold text-emerald-600">3</span> Choose platforms for each topic</li>
-        <li class="flex gap-3"><span class="font-bold text-emerald-600">4</span> Review each post, then schedule</li>
+        <li class="flex gap-3">
+          <span class="font-bold text-emerald-600">1</span> Upload a CSV with your topics and dates
+        </li>
+        <li class="flex gap-3">
+          <span class="font-bold text-emerald-600">2</span> Fix any mistakes right in the table
+        </li>
+        <li class="flex gap-3">
+          <span class="font-bold text-emerald-600">3</span> Choose platforms for each topic
+        </li>
+        <li class="flex gap-3">
+          <span class="font-bold text-emerald-600">4</span> Review each post, then schedule
+        </li>
       </ul>
-      <a [routerLink]="auth.isLoggedIn() ? '/app' : '/signup'" class="shine mt-8 inline-block rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">{{ auth.isLoggedIn() ? 'Open app' : 'Get started' }}</a>
+      <a
+        [routerLink]="auth.isLoggedIn() ? '/app' : '/signup'"
+        class="shine mt-8 inline-block rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+        >{{ auth.isLoggedIn() ? 'Open app' : 'Get started' }}</a
+      >
     </div>
 
     <div class="reveal rounded-xl border border-slate-200 bg-white p-5 shadow-lg">
       <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Your spreadsheet</p>
       <div class="mt-3 space-y-2">
         @for (r of bulkRows; track r.topic) {
-          <div class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2.5 text-sm">
+          <div
+            class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2.5 text-sm"
+          >
             <div class="min-w-0">
               <p class="truncate font-medium text-slate-800">{{ r.topic }}</p>
               <p class="text-xs text-slate-500">{{ r.when }} · {{ r.platforms }}</p>
             </div>
-            <span class="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">Approved</span>
+            <span
+              class="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800"
+              >Approved</span
+            >
           </div>
         }
       </div>
@@ -233,12 +401,25 @@
 </section>
 
 <section id="features" class="mx-auto max-w-6xl px-6 py-16">
-  <h2 class="text-center text-3xl font-extrabold tracking-tight text-slate-900">Why choose AutoSocial AI</h2>
+  <h2 class="reveal text-center text-3xl font-extrabold tracking-tight text-slate-900">
+    Why choose AutoSocial AI
+  </h2>
   <div class="mt-10 grid gap-6 md:grid-cols-3">
     @for (f of features; track f.title; let i = $index) {
-      <div class="rounded-xl border border-slate-200 bg-white shadow-sm p-6 transition duration-200 reveal hover:-translate-y-1 hover:shadow-lg">
+      <div
+        class="rounded-xl border border-slate-200 bg-white shadow-sm p-6 transition duration-200 reveal hover:-translate-y-1 hover:shadow-lg"
+      >
         <div class="group -mx-6 -mt-6 mb-5 overflow-hidden rounded-t-xl bg-emerald-800">
-          <img [src]="featureImages[i]" alt="" aria-hidden="true" width="1024" height="572" loading="lazy" decoding="async" class="h-36 w-full object-cover transition duration-700 group-hover:scale-110" />
+          <img
+            [src]="featureImages[i]"
+            alt=""
+            aria-hidden="true"
+            width="1024"
+            height="572"
+            loading="lazy"
+            decoding="async"
+            class="h-36 w-full object-cover transition duration-700 group-hover:scale-110"
+          />
         </div>
         <h3 class="text-lg font-bold text-emerald-700">{{ f.title }}</h3>
         <p class="mt-2 text-sm text-slate-600">{{ f.text }}</p>
@@ -249,20 +430,45 @@
 
 <section id="pricing" class="bg-slate-50 py-16">
   <div class="mx-auto max-w-6xl px-6">
-    <h2 class="text-center text-3xl font-extrabold tracking-tight text-slate-900">Simple pricing</h2>
-    <p class="mx-auto mt-3 max-w-2xl text-center text-sm text-slate-600">A creation is one video, image post, or text post. Creating a new version counts again.</p>
+    <h2 class="reveal text-center text-3xl font-extrabold tracking-tight text-slate-900">
+      Simple pricing
+    </h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-sm text-slate-600">
+      A creation is one video, image post, or text post. Creating a new version counts again.
+    </p>
     <div class="mt-10 grid gap-6 md:grid-cols-3">
       @for (p of plans; track p.name) {
-        <div appReveal class="reveal relative flex flex-col rounded-xl border bg-linear-to-br gradient-slow p-6 transition duration-200 hover:-translate-y-1 hover:shadow-lg" [class]="(p.popular ? 'border-emerald-500 shadow-lg ring-2 ring-emerald-100 plan-glow ' : 'border-slate-200 ') + p.surface">
+        <div
+          appReveal
+          class="reveal relative flex flex-col rounded-xl border bg-linear-to-br gradient-slow p-6 transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+          [class]="
+            (p.popular
+              ? 'border-emerald-500 shadow-lg ring-2 ring-emerald-100 plan-glow '
+              : 'border-slate-200 ') + p.surface
+          "
+        >
           @if (p.popular) {
-            <span class="absolute -top-3 left-6 rounded-full bg-accent-300 px-3 py-1 text-xs font-bold text-emerald-900">Most popular</span>
+            <span
+              class="absolute -top-3 left-6 rounded-full bg-accent-300 px-3 py-1 text-xs font-bold text-emerald-900"
+              >Most popular</span
+            >
           }
           <div class="mt-3 flex items-center gap-3">
-  <span class="flex h-10 w-10 items-center justify-center rounded-xl" [class]="p.tint">
-    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="p.icon" /></svg>
-  </span>
-  <h3 class="text-lg font-bold text-slate-900">{{ p.name }}</h3>
-</div>
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl" [class]="p.tint">
+              <svg
+                viewBox="0 0 24 24"
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path [attr.d]="p.icon" />
+              </svg>
+            </span>
+            <h3 class="text-lg font-bold text-slate-900">{{ p.name }}</h3>
+          </div>
           <p class="mt-2">
             <span class="text-4xl font-extrabold text-slate-900">{{ p.price }}</span>
             <span class="text-slate-500"> /month</span>
@@ -272,7 +478,11 @@
               <li>✓ {{ f }}</li>
             }
           </ul>
-          <a [routerLink]="auth.isLoggedIn() ? '/app/upgrade' : '/signup'" class="mt-6 rounded-lg bg-emerald-600 py-2.5 text-center font-semibold text-white hover:bg-emerald-700">Choose {{ p.name }}</a>
+          <a
+            [routerLink]="auth.isLoggedIn() ? '/app/upgrade' : '/signup'"
+            class="mt-6 rounded-lg bg-emerald-600 py-2.5 text-center font-semibold text-white hover:bg-emerald-700"
+            >Choose {{ p.name }}</a
+          >
         </div>
       }
     </div>
@@ -281,29 +491,51 @@
 
 <section class="bg-slate-50 py-16">
   <div class="mx-auto max-w-6xl px-6">
-    <div class="overflow-hidden rounded-2xl bg-linear-to-br from-emerald-800 via-emerald-700 to-teal-600 relative px-8 py-12 md:px-14">
+    <div
+      class="reveal relative overflow-hidden rounded-2xl bg-linear-to-br from-emerald-800 via-emerald-700 to-teal-600 px-8 py-10 shadow-xl md:px-12 md:py-10"
+    >
       <img
-          src="images/pipeline.webp"
-          alt=""
-          aria-hidden="true"
-          width="1024"
-          height="572"
-          loading="lazy"
-          decoding="async"
-          class="art-blend art-fade-left pointer-events-none absolute inset-y-0 right-0 hidden h-full w-3/5 object-cover opacity-60 pan-slow md:block"
-        />
-        <div class="relative grid items-center gap-8 md:grid-cols-2">
+        src="images/pipeline.webp"
+        alt=""
+        aria-hidden="true"
+        width="1024"
+        height="572"
+        loading="lazy"
+        decoding="async"
+        class="art-blend art-fade-left pointer-events-none absolute inset-y-0 right-0 hidden h-full w-3/5 object-cover opacity-60 pan-slow md:block"
+      />
+      <div
+        class="drift-fast pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-accent-300/20 blur-3xl"
+      ></div>
+      <div
+        class="spin-medium pointer-events-none absolute -bottom-16 left-1/2 h-48 w-48 rounded-full border border-dashed border-white/25"
+      ></div>
+      <div class="relative grid items-center gap-8 md:grid-cols-2">
         <div>
           <h2 class="text-3xl font-extrabold text-white">Ready to plan your next post?</h2>
-          <p class="mt-3 text-emerald-50/90">Create your account, watch the demo, and choose the plan that fits you.</p>
+          <p class="mt-3 text-emerald-50/90">
+            Create your account, watch the demo, and choose the plan that fits you.
+          </p>
           <div class="mt-6 flex flex-wrap gap-3">
-            <a [routerLink]="auth.isLoggedIn() ? '/app' : '/signup'" class="rounded-lg bg-accent-300 px-5 py-2.5 text-sm font-semibold text-emerald-900 transition hover:bg-accent-200">{{ auth.isLoggedIn() ? 'Go to your app' : 'Create your account' }}</a>
-            <a routerLink="/contact" class="rounded-lg border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">Talk to us</a>
+            <a
+              [routerLink]="auth.isLoggedIn() ? '/app' : '/signup'"
+              class="shine rounded-lg bg-accent-300 px-5 py-2.5 text-sm font-semibold text-emerald-900 transition hover:bg-accent-200"
+              >{{ auth.isLoggedIn() ? 'Go to your app' : 'Create your account' }}</a
+            >
+            <a
+              routerLink="/contact"
+              class="rounded-lg border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+              >Talk to us</a
+            >
           </div>
         </div>
 
         <div class="flex justify-center md:justify-end">
-          <app-mini-calendar [marked]="calendarMarks" tone="dark" class="float-slow w-full max-w-xs rounded-2xl shadow-[0_20px_50px_rgba(6,78,59,0.45)] ring-1 ring-accent-300/30" />
+          <app-mini-calendar
+            [marked]="calendarMarks"
+            tone="dark"
+            class="float-slow w-full max-w-xs rounded-2xl shadow-[0_20px_50px_rgba(6,78,59,0.45)] ring-1 ring-accent-300/30"
+          />
         </div>
       </div>
     </div>
@@ -314,29 +546,63 @@
   <div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
     <div>
       <a routerLink="/" class="flex items-center gap-2 text-lg font-bold text-white">
-        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-300 text-emerald-900">A</span>
+        <span
+          class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-300 text-emerald-900"
+          >A</span
+        >
         AutoSocial AI
       </a>
-      <p class="mt-4 text-sm text-emerald-200/80">Plan, review, and schedule your social media posts from one dashboard.</p>
+      <p class="mt-4 text-sm text-emerald-200/80">
+        Plan, review, and schedule your social media posts from one dashboard.
+      </p>
     </div>
 
     <div>
       <p class="text-sm font-semibold text-white">Product</p>
       <ul class="mt-4 space-y-2 text-sm text-emerald-200/80">
-        <li><a href="#how" class="hover:text-white">How it works</a></li>
-        <li><a href="#features" class="hover:text-white">Features</a></li>
-        <li><a href="#pricing" class="hover:text-white">Pricing</a></li>
+        <li>
+          <a href="#how" class="inline-block hover:translate-x-1 hover:text-white">How it works</a>
+        </li>
+        <li>
+          <a href="#features" class="inline-block hover:translate-x-1 hover:text-white">Features</a>
+        </li>
+        <li>
+          <a href="#pricing" class="inline-block hover:translate-x-1 hover:text-white">Pricing</a>
+        </li>
       </ul>
     </div>
 
     <div>
       <p class="text-sm font-semibold text-white">Company</p>
       <ul class="mt-4 space-y-2 text-sm text-emerald-200/80">
-        <li><a routerLink="/contact" class="hover:text-white">Contact us</a></li>
-        <li><a routerLink="/signin" [hidden]="auth.isLoggedIn()" class="hover:text-white">Sign in</a></li>
-        <li [hidden]="auth.isLoggedIn()"><a routerLink="/signup" class="hover:text-white">Create account</a></li>
-        <li><a routerLink="/privacy" class="hover:text-white">Privacy Policy</a></li>
-        <li><a routerLink="/terms" class="hover:text-white">Terms of Service</a></li>
+        <li>
+          <a routerLink="/contact" class="inline-block hover:translate-x-1 hover:text-white"
+            >Contact us</a
+          >
+        </li>
+        <li>
+          <a
+            routerLink="/signin"
+            [hidden]="auth.isLoggedIn()"
+            class="inline-block hover:translate-x-1 hover:text-white"
+            >Sign in</a
+          >
+        </li>
+        <li [hidden]="auth.isLoggedIn()">
+          <a routerLink="/signup" class="inline-block hover:translate-x-1 hover:text-white"
+            >Create account</a
+          >
+        </li>
+        <li>
+          <a routerLink="/privacy" class="inline-block hover:translate-x-1 hover:text-white"
+            >Privacy Policy</a
+          >
+        </li>
+        <li>
+          <a routerLink="/terms" class="inline-block hover:translate-x-1 hover:text-white"
+            >Terms of Service</a
+          >
+        </li>
       </ul>
     </div>
 
@@ -344,16 +610,29 @@
       <p class="text-sm font-semibold text-white">Works with</p>
       <ul class="mt-4 space-y-2 text-sm text-emerald-200/80">
         @for (p of platforms; track p.name) {
-          <li><a [href]="p.url" target="_blank" rel="noopener" class="hover:text-white">{{ p.name }}</a></li>
+          <li>
+            <a
+              [href]="p.url"
+              target="_blank"
+              rel="noopener"
+              class="inline-block hover:translate-x-1 hover:text-white"
+              >{{ p.name }}</a
+            >
+          </li>
         }
       </ul>
     </div>
   </div>
 
   <div class="border-t border-white/10">
-    <div class="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-5 text-xs text-emerald-200/70 md:flex-row md:items-center md:justify-between">
+    <div
+      class="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-5 text-xs text-emerald-200/70 md:flex-row md:items-center md:justify-between"
+    >
       <span>© 2026 AutoSocial AI. All rights reserved.</span>
-      <span>TikTok, LinkedIn, Facebook, and Instagram are trademarks of their respective owners. AutoSocial AI is not affiliated with them.</span>
+      <span
+        >TikTok, LinkedIn, Facebook, Instagram, YouTube, and X are trademarks of their respective
+        owners. AutoSocial AI is not affiliated with them.</span
+      >
     </div>
   </div>
 </footer>

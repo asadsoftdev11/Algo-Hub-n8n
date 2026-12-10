@@ -18,12 +18,17 @@ import { ToastService } from '../../services/toast.service';
 import { ConfirmService } from '../../services/confirm.service';
 import { LimitsService } from '../../services/limits.service';
 import { Reveal } from '../../shared/reveal.directive';
-import { CONTENT_TYPES, ContentType, contentInfo, parseContentType } from '../../shared/content-types';
+import {
+  CONTENT_TYPES,
+  ContentType,
+  contentInfo,
+  parseContentType,
+} from '../../shared/content-types';
 
 type RowField = 'topic' | 'date' | 'time' | 'type';
 
 const MAX_ROWS = 50;
-const ALL_PLATFORMS: Platform[] = ['TikTok', 'Instagram', 'Facebook', 'LinkedIn'];
+const ALL_PLATFORMS: Platform[] = ['TikTok', 'Instagram', 'Facebook', 'LinkedIn', 'YouTube', 'X'];
 
 @Component({
   selector: 'app-bulk',
@@ -66,13 +71,17 @@ export class Bulk {
   checkedRows = computed<BulkCheckedRow[]>(() =>
     this.rows().map((row) => {
       const kind = parseContentType(row.type) ?? this.defaultType();
-      const chosen = (row.platforms ?? this.defaultPlatforms()).filter((p) => this.isConnected(p) && this.isAllowed(kind, p));
+      const chosen = (row.platforms ?? this.defaultPlatforms()).filter(
+        (p) => this.isConnected(p) && this.isAllowed(kind, p),
+      );
       return { ...row, kind, chosen, errors: this.validate(row) };
     }),
   );
   validRows = computed(() => this.checkedRows().filter((r) => r.errors.length === 0));
   invalidCount = computed(() => this.checkedRows().length - this.validRows().length);
-  missingPlatformCount = computed(() => this.validRows().filter((r) => r.chosen.length === 0).length);
+  missingPlatformCount = computed(
+    () => this.validRows().filter((r) => r.chosen.length === 0).length,
+  );
   approvedCount = computed(() => this.items().filter((i) => i.decision === 'approved').length);
   waitingCount = computed(() => this.items().filter((i) => i.decision === 'waiting').length);
   discardedCount = computed(() => this.items().filter((i) => i.decision === 'discarded').length);
@@ -116,7 +125,9 @@ export class Bulk {
     const columns = (header ?? []).map((c) => c.trim().toLowerCase());
 
     if (!['topic', 'date', 'time'].every((name) => columns.includes(name))) {
-      this.errorMessage.set('The first row must contain these column names: topic, date, time. The type and caption columns are optional.');
+      this.errorMessage.set(
+        'The first row must contain these column names: topic, date, time. The type and caption columns are optional.',
+      );
       input.value = '';
       return;
     }
@@ -165,12 +176,16 @@ export class Bulk {
   }
 
   toggleDefault(name: Platform) {
-    this.defaultPlatforms.update((list) => (list.includes(name) ? list.filter((p) => p !== name) : [...list, name]));
+    this.defaultPlatforms.update((list) =>
+      list.includes(name) ? list.filter((p) => p !== name) : [...list, name],
+    );
   }
 
   toggleRowPlatform(row: BulkCheckedRow, name: Platform) {
-   if (!this.isAllowed(row.kind, name)) return;
-    const next = row.chosen.includes(name) ? row.chosen.filter((p) => p !== name) : [...row.chosen, name];
+    if (!this.isAllowed(row.kind, name)) return;
+    const next = row.chosen.includes(name)
+      ? row.chosen.filter((p) => p !== name)
+      : [...row.chosen, name];
     this.rows.update((list) => list.map((r) => (r.id === row.id ? { ...r, platforms: next } : r)));
   }
 
@@ -178,12 +193,27 @@ export class Bulk {
     this.rows.update((list) => list.map((r) => ({ ...r, platforms: null })));
   }
 
-  removeRow(id: number) {
+  async removeRow(id: number) {
+    const row = this.rows().find((r) => r.id === id);
+    if (!row) return;
+    const ok = await this.dialog.ask({
+      title: `Remove CSV row ${row.line}?`,
+      message: `${row.topic || 'This row'} will be removed from the table. Your file is not changed.`,
+      confirmText: 'Remove',
+      cancelText: 'Keep it',
+      danger: true,
+    });
+    if (!ok) return;
     this.rows.update((list) => list.filter((r) => r.id !== id));
+    this.toast.info('Row removed');
   }
 
   async removeInvalidRows() {
-    const bad = new Set(this.checkedRows().filter((r) => r.errors.length > 0).map((r) => r.id));
+    const bad = new Set(
+      this.checkedRows()
+        .filter((r) => r.errors.length > 0)
+        .map((r) => r.id),
+    );
     const ok = await this.dialog.ask({
       title: `Remove ${bad.size} invalid ${bad.size === 1 ? 'row' : 'rows'}?`,
       message: 'They will be removed from the table. Your file is not changed.',
@@ -195,11 +225,13 @@ export class Bulk {
   }
 
   async createPreviews() {
-   const rows = this.validRows();
+    const rows = this.validRows();
     if (!this.canCreatePreviews) return;
 
     if (rows.length > this.limits.creationsLeft()) {
-      this.errorMessage.set(`You have ${this.limits.creationsLeft()} creations left this month. Remove some rows or upgrade your plan.`);
+      this.errorMessage.set(
+        `You have ${this.limits.creationsLeft()} creations left this month. Remove some rows or upgrade your plan.`,
+      );
       return;
     }
     const counts = this.contentTypes
@@ -222,28 +254,51 @@ export class Bulk {
     try {
       const created: BulkItem[] = [];
       for (const row of rows) {
-        const preview = await this.postsService.generateQuickPreview(this.buildRequest(row, row.caption));
+        const preview = await this.postsService.generateQuickPreview(
+          this.buildRequest(row, row.caption),
+        );
         if (run !== this.state.runId) return;
-        created.push({ row, caption: preview.caption, decision: 'waiting', busy: false, edit: null, editError: '' });
+        created.push({
+          row,
+          caption: preview.caption,
+          decision: 'waiting',
+          busy: false,
+          edit: null,
+          editError: '',
+        });
         this.progress.set(created.length);
       }
       this.items.set(created);
-        this.toast.success(`${created.length} ${created.length === 1 ? 'preview is' : 'previews are'} ready to review`);
+      this.toast.success(
+        `${created.length} ${created.length === 1 ? 'preview is' : 'previews are'} ready to review`,
+      );
       this.step.set('review');
     } catch {
       if (run !== this.state.runId) return;
+      this.limits.refundCreations(rows.length);
       this.errorMessage.set('We could not create the previews. Please try again.');
       this.step.set('check');
     }
   }
 
-  cancelGeneration() {
+  async cancelGeneration() {
+    const run = this.state.runId;
+    const ok = await this.dialog.ask({
+      title: 'Cancel these previews?',
+      message: 'Previews already started still count. The rest will be returned to you.',
+      confirmText: 'Cancel previews',
+      cancelText: 'Keep waiting',
+      danger: true,
+    });
+    if (!ok || run !== this.state.runId || this.step() !== 'generating') return;
+    this.limits.refundCreations(Math.max(this.validRows().length - this.progress() - 1, 0));
     this.state.runId++;
     this.step.set('check');
+    this.toast.info('Previews cancelled');
   }
 
   async backToCheck() {
-        if (this.items().length > 0) {
+    if (this.items().length > 0) {
       const ok = await this.dialog.ask({
         title: 'Go back?',
         message: 'Going back will discard your review choices.',
@@ -263,15 +318,19 @@ export class Bulk {
 
   approveRemaining() {
     this.items.update((list) =>
-      list.map((item) => (item.decision === 'waiting' && !item.busy ? { ...item, decision: 'approved' } : item)),
+      list.map((item) =>
+        item.decision === 'waiting' && !item.busy ? { ...item, decision: 'approved' } : item,
+      ),
     );
   }
 
   async regenerateItem(id: number, keepCaption = true, ask = true) {
     const item = this.items().find((i) => i.row.id === id);
-     if (!item || item.busy) return;
+    if (!item || item.busy) return;
     if (this.limits.creationsLeft() < 1) {
-      this.toast.error('You have used all your creations this month. Upgrade your plan to create more.');
+      this.toast.error(
+        'You have used all your creations this month. Upgrade your plan to create more.',
+      );
       return;
     }
     if (ask) {
@@ -288,11 +347,14 @@ export class Bulk {
     this.patchItem(id, { busy: true, edit: null, editError: '' });
     try {
       const caption = keepCaption ? item.caption.trim() : '';
-      const preview = await this.postsService.generateQuickPreview(this.buildRequest(item.row, caption));
+      const preview = await this.postsService.generateQuickPreview(
+        this.buildRequest(item.row, caption),
+      );
       this.patchItem(id, { busy: false, decision: 'waiting', caption: preview.caption });
       this.toast.success('A new version was created');
     } catch {
       this.patchItem(id, { busy: false });
+      this.limits.refundCreations();
       this.errorMessage.set('We could not create a new version. Please try again.');
     }
   }
@@ -301,7 +363,13 @@ export class Bulk {
     const item = this.items().find((i) => i.row.id === id);
     if (!item) return;
     this.patchItem(id, {
-      edit: { topic: item.row.topic, date: item.row.date, time: item.row.time, contentType: item.row.kind, platforms: [...item.row.chosen] },
+      edit: {
+        topic: item.row.topic,
+        date: item.row.date,
+        time: item.row.time,
+        contentType: item.row.kind,
+        platforms: [...item.row.chosen],
+      },
       editError: '',
     });
   }
@@ -329,17 +397,25 @@ export class Bulk {
     const edit = item?.edit;
     if (!item || !edit) return;
 
-    const errors = this.validate({ ...item.row, topic: edit.topic, date: edit.date, time: edit.time });
+    const errors = this.validate({
+      ...item.row,
+      topic: edit.topic,
+      date: edit.date,
+      time: edit.time,
+    });
     if (edit.platforms.length === 0) errors.push('Choose at least one platform');
     if (errors.length > 0) {
       this.patchItem(id, { editError: errors.join('. ') });
       return;
     }
 
-    const changed = edit.topic.trim() !== item.row.topic.trim() || edit.contentType !== item.row.kind;
+    const changed =
+      edit.topic.trim() !== item.row.topic.trim() || edit.contentType !== item.row.kind;
     if (changed) {
       if (this.limits.creationsLeft() < 1) {
-        this.toast.error('You have used all your creations this month. Upgrade your plan to create more.');
+        this.toast.error(
+          'You have used all your creations this month. Upgrade your plan to create more.',
+        );
         return;
       }
       const ok = await this.dialog.ask({
@@ -357,8 +433,8 @@ export class Bulk {
       time: edit.time,
       platforms: edit.platforms,
       type: edit.contentType,
-       kind: edit.contentType,
-       chosen: edit.platforms,
+      kind: edit.contentType,
+      chosen: edit.platforms,
       errors: [],
     };
     this.patchItem(id, { row, edit: null, editError: '' });
@@ -370,14 +446,27 @@ export class Bulk {
     const items = this.items();
     const approved = items.filter((i) => i.decision === 'approved');
     const waiting = items.filter((i) => i.decision === 'waiting');
+    if (waiting.length > 0) {
+      this.errorMessage.set(
+        'Saving drafts opens in the next update. Approve or discard every post for now.',
+      );
+      return;
+    }
     if (approved.length > this.limits.scheduledLeft()) {
-      this.errorMessage.set(`Your plan allows ${this.limits.limit().scheduled} scheduled posts at a time (${this.limits.scheduledLeft()} left). Approve fewer posts or upgrade your plan.`);
+      this.errorMessage.set(
+        `Your plan allows ${this.limits.limit().scheduled} scheduled posts at a time (${this.limits.scheduledLeft()} left). Approve fewer posts or upgrade your plan.`,
+      );
       return;
     }
 
-    const now = new Date().toLocaleString('sv-SE', { timeZone: this.state.timezone }).replace(' ', 'T').slice(0, 16);
+    const now = new Date()
+      .toLocaleString('sv-SE', { timeZone: this.state.timezone })
+      .replace(' ', 'T')
+      .slice(0, 16);
     if (approved.some((i) => `${i.row.date}T${i.row.time}` <= now)) {
-      this.errorMessage.set('Some approved posts have a time that has passed. Edit them and choose a later time.');
+      this.errorMessage.set(
+        'Some approved posts have a time that has passed. Edit them and choose a later time.',
+      );
       return;
     }
 
@@ -397,14 +486,25 @@ export class Bulk {
     this.errorMessage.set('');
     try {
       if (approved.length > 0) {
-        await this.postsService.scheduleMany(approved.map((i) => this.buildRequest(i.row, i.caption.trim())));
+        await this.postsService.scheduleMany(
+          approved.map((i) => this.buildRequest(i.row, i.caption.trim())),
+        );
       }
-      waiting.forEach((i) => this.postsService.saveDraft(this.buildRequest(i.row, i.caption.trim())));
-      this.result.set({ scheduled: approved.length, drafts: waiting.length, discarded: this.discardedCount() });
+      this.result.set({
+        scheduled: approved.length,
+        drafts: waiting.length,
+        discarded: this.discardedCount(),
+      });
       this.step.set('done');
-      this.toast.success(approved.length === 1 ? '1 post scheduled' : `${approved.length} posts scheduled`);
-    } catch {
-      this.errorMessage.set('We could not schedule your posts. Please try again.');
+      this.toast.success(
+        approved.length === 1 ? '1 post scheduled' : `${approved.length} posts scheduled`,
+      );
+    } catch (error) {
+      this.errorMessage.set(
+        error instanceof Error
+          ? error.message
+          : 'We could not schedule your posts. Please try again.',
+      );
     } finally {
       this.saving.set(false);
     }
@@ -431,7 +531,9 @@ export class Bulk {
   }
 
   private patchItem(id: number, patch: Partial<BulkItem>) {
-    this.items.update((list) => list.map((item) => (item.row.id === id ? { ...item, ...patch } : item)));
+    this.items.update((list) =>
+      list.map((item) => (item.row.id === id ? { ...item, ...patch } : item)),
+    );
   }
 
   private buildRow(index: number, cells: string[], columns: string[]): BulkRawRow {
@@ -456,8 +558,11 @@ export class Bulk {
     if (!this.isRealDate(row.date)) errors.push('Choose a valid date');
     else if (row.date < this.today) errors.push('Date is in the past');
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(row.time)) errors.push('Choose a valid time');
+    else if (row.date === this.today && new Date(`${row.date}T${row.time}`) <= new Date())
+      errors.push('Time is in the past');
     if (row.caption.length > 2200) errors.push('Caption is too long');
-    if (row.type !== '' && !parseContentType(row.type)) errors.push('Type must be video, image, or text');
+    if (row.type !== '' && !parseContentType(row.type))
+      errors.push('Type must be video, image, or text');
     return errors;
   }
 

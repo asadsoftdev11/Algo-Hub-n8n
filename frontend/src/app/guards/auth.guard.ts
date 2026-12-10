@@ -17,7 +17,6 @@ export const subscribedGuard: CanActivateFn = () => {
   return router.createUrlTree(['/app/upgrade']);
 };
 
-
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
