@@ -16,7 +16,8 @@
   </p>
 
   <div class="mt-4 rounded-lg bg-amber-50 px-4 py-2 text-xs text-amber-800">
-    Demo mode: nothing real is created or posted until the automation is connected.
+    Video and image creation switches on when the AI automation is connected. Text posts publish
+    now.
   </div>
 
   @if (editing && step() !== 'done') {
@@ -337,11 +338,11 @@
               <video
                 controls
                 [src]="url"
-                class="aspect-[9/16] w-full rounded-lg bg-slate-900"
+                class="aspect-9/16 w-full rounded-lg bg-slate-900"
               ></video>
             } @else {
               <div
-                class="flex aspect-[9/16] w-full flex-col items-center justify-center rounded-lg bg-linear-to-br from-emerald-800 to-teal-600 px-4 text-center text-white"
+                class="flex aspect-9/16 w-full flex-col items-center justify-center rounded-lg bg-linear-to-br from-emerald-800 to-teal-600 px-4 text-center text-white"
               >
                 <svg
                   viewBox="0 0 24 24"

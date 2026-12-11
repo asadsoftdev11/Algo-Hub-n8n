@@ -96,6 +96,9 @@ export class PostsService {
   private loadRun = 0;
   private keys = new Map<string, string>();
   private pendingEdit: PendingEdit | null = null;
+  private poller: ReturnType<typeof setInterval> | null = null;
+  private pollEvery = 0;
+  private quiet = false;
 
   constructor() {
     effect(() => {
@@ -104,6 +107,11 @@ export class PostsService {
         this.reset();
         if (owner) void this.refresh();
       });
+    });
+    effect(() => {
+      const counts = this.counts();
+      const every = counts.Processing > 0 ? 5000 : counts.Scheduled > 0 ? 30000 : 0;
+      untracked(() => this.watch(every));
     });
   }
 
@@ -143,25 +151,12 @@ export class PostsService {
     request: PostRequest,
     onStage: (index: number) => void,
   ): Promise<PreviewResult> {
-    const stages = this.generationStagesFor(request.contentType);
-    for (let i = 0; i < stages.length; i++) {
-      onStage(i);
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-    }
-    return {
-      contentType: request.contentType,
-      mediaUrl: null,
-      caption: request.caption || this.sampleCaption(request),
-    };
+    onStage(Math.max(this.generationStagesFor(request.contentType).length - 1, 0));
+    return this.draftPreview(request);
   }
 
   async generateQuickPreview(request: PostRequest): Promise<PreviewResult> {
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    return {
-      contentType: request.contentType,
-      mediaUrl: null,
-      caption: request.caption || this.sampleCaption(request),
-    };
+    return this.draftPreview(request);
   }
 
   async publish(
@@ -169,18 +164,17 @@ export class PostsService {
     onStage: (index: number) => void,
     options: SaveOptions = {},
   ): Promise<void> {
-    if (options.replaceId) throw new Error('Editing a saved post opens in the next update.');
     onStage(0);
-    await this.create(request, options.mediaPath ?? null, false);
+    await this.submit(options.replaceId ? 'save' : 'create', request, options, false);
     onStage(this.publishStagesFor(request.publishMode).length - 1);
   }
 
   async scheduleMany(requests: PostRequest[]): Promise<void> {
-    for (const request of requests) await this.create(request, null, true);
+    for (const request of requests) await this.submit('create', request, {}, true);
   }
 
-  async saveDraft(_request: PostRequest, _options: SaveOptions = {}): Promise<void> {
-    throw new Error('Saving drafts opens in the next update.');
+  async saveDraft(request: PostRequest, options: SaveOptions = {}): Promise<void> {
+    await this.submit('draft', request, options, false);
   }
 
   startEdit(id: string, asCopy = false): boolean {
@@ -202,16 +196,44 @@ export class PostsService {
     return edit;
   }
 
-  async deletePost(_id: string): Promise<void> {
-    throw new Error('Deleting posts opens in the next update.');
+  async deletePost(id: string): Promise<void> {
+    await this.act('delete', id);
   }
 
-  async cancelSchedule(_id: string): Promise<void> {
-    throw new Error('Cancelling a schedule opens in the next update.');
+  async cancelSchedule(id: string): Promise<void> {
+    await this.act('cancel', id);
   }
 
-  async retry(_id: string): Promise<void> {
-    throw new Error('Retrying posts opens in the next update.');
+  async retry(id: string): Promise<void> {
+    await this.act('retry', id);
+  }
+
+  private watch(every: number) {
+    if (every === this.pollEvery) return;
+    if (this.poller) clearInterval(this.poller);
+    this.poller = null;
+    this.pollEvery = every;
+    if (!every) return;
+    this.poller = setInterval(() => {
+      if (!document.hidden) void this.quietRefresh();
+    }, every);
+  }
+
+  private async quietRefresh(): Promise<void> {
+    if (this.quiet || this.loading() || !this.owner()) return;
+    this.quiet = true;
+    const run = this.loadRun;
+    try {
+      const size = Math.min(Math.max(this.posts().length, PAGE_SIZE), 100);
+      const rows = await this.fetchRows(this.filter, 0, size);
+      if (run !== this.loadRun) return;
+      this.posts.set(rows);
+      await Promise.all([this.loadCounts(), this.loadSide()]);
+    } catch {
+      return;
+    } finally {
+      this.quiet = false;
+    }
   }
 
   private reset() {
@@ -275,42 +297,58 @@ export class PostsService {
     }
   }
 
-  private async create(
+  private async submit(
+    action: 'create' | 'save' | 'draft',
     request: PostRequest,
-    mediaPath: string | null,
+    options: SaveOptions,
     bulk: boolean,
   ): Promise<void> {
-    if (request.contentType !== 'text' && !mediaPath) {
+    const mediaPath = options.mediaPath ?? null;
+    if (action !== 'draft' && request.contentType !== 'text' && !mediaPath) {
       throw new Error(
         'Video and image posts open with the AI workflow connection. Text posts work now.',
       );
     }
-    const fingerprint = JSON.stringify([request, mediaPath, bulk]);
+    const id = options.replaceId ?? null;
+    const fingerprint = JSON.stringify([action, id, request, mediaPath, bulk]);
     const key = this.keys.get(fingerprint) ?? crypto.randomUUID();
     this.keys.set(fingerprint, key);
-    const { error } = await supabase.functions.invoke('create-post', {
-      body: {
-        title: request.title,
-        caption: request.caption,
-        contentType: request.contentType,
-        publishMode: request.publishMode,
-        scheduledAt: request.scheduledAt
-          ? this.zonedToIso(request.scheduledAt, request.timezone)
-          : null,
-        timezone: request.timezone,
-        platforms: request.platforms,
-        mediaPath,
-        bulk,
-        idempotencyKey: key,
-      },
+    await this.call({
+      action,
+      id,
+      title: request.title,
+      caption: request.caption,
+      contentType: request.contentType,
+      publishMode: request.publishMode,
+      scheduledAt: request.scheduledAt
+        ? this.zonedToIso(request.scheduledAt, request.timezone)
+        : null,
+      timezone: request.timezone,
+      platforms: request.platforms,
+      mediaPath,
+      bulk,
+      idempotencyKey: key,
     });
-    if (error) throw new Error(await this.messageFrom(error));
     this.keys.delete(fingerprint);
+    await this.afterChange();
+  }
+
+  private async act(action: 'cancel' | 'retry' | 'delete', id: string): Promise<void> {
+    await this.call({ action, id });
+    await this.afterChange();
+  }
+
+  private async call(payload: Record<string, unknown>): Promise<void> {
+    const { error } = await supabase.functions.invoke('post-action', { body: payload });
+    if (error) throw new Error(await this.messageFrom(error));
+  }
+
+  private async afterChange(): Promise<void> {
     await Promise.all([this.refresh(), this.auth.refresh()]);
   }
 
   private async messageFrom(error: unknown): Promise<string> {
-    const fallback = 'We could not save your post. Please try again.';
+    const fallback = 'We could not complete that. Please try again.';
     if (!(error instanceof FunctionsHttpError)) return fallback;
     try {
       const body = await error.context.json();
@@ -398,11 +436,12 @@ export class PostsService {
     return shown - Math.floor(instant / 1000) * 1000;
   }
 
-  private sampleCaption(request: PostRequest) {
-    if (request.contentType === 'text') {
-      return `${request.title}\n\n1. Start with one clear goal.\n2. Keep it short and simple.\n3. Review it before you share.`;
-    }
-    return `A short post about ${request.title}.`;
+  private draftPreview(request: PostRequest): PreviewResult {
+    return {
+      contentType: request.contentType,
+      mediaUrl: null,
+      caption: request.caption || request.title,
+    };
   }
 
   private fallbackRequest(post: PostRecord): PostRequest {

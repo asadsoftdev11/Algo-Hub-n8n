@@ -245,7 +245,6 @@ export class Bulk {
       cancelText: 'Go back',
     });
     if (!ok) return;
-    this.limits.useCreations(rows.length);
     const run = ++this.state.runId;
     this.errorMessage.set('');
     this.progress.set(0);
@@ -275,7 +274,6 @@ export class Bulk {
       this.step.set('review');
     } catch {
       if (run !== this.state.runId) return;
-      this.limits.refundCreations(rows.length);
       this.errorMessage.set('We could not create the previews. Please try again.');
       this.step.set('check');
     }
@@ -291,7 +289,6 @@ export class Bulk {
       danger: true,
     });
     if (!ok || run !== this.state.runId || this.step() !== 'generating') return;
-    this.limits.refundCreations(Math.max(this.validRows().length - this.progress() - 1, 0));
     this.state.runId++;
     this.step.set('check');
     this.toast.info('Previews cancelled');
@@ -342,7 +339,6 @@ export class Bulk {
       });
       if (!ok) return;
     }
-    this.limits.useCreations();
 
     this.patchItem(id, { busy: true, edit: null, editError: '' });
     try {
@@ -354,7 +350,6 @@ export class Bulk {
       this.toast.success('A new version was created');
     } catch {
       this.patchItem(id, { busy: false });
-      this.limits.refundCreations();
       this.errorMessage.set('We could not create a new version. Please try again.');
     }
   }
@@ -446,12 +441,6 @@ export class Bulk {
     const items = this.items();
     const approved = items.filter((i) => i.decision === 'approved');
     const waiting = items.filter((i) => i.decision === 'waiting');
-    if (waiting.length > 0) {
-      this.errorMessage.set(
-        'Saving drafts opens in the next update. Approve or discard every post for now.',
-      );
-      return;
-    }
     if (approved.length > this.limits.scheduledLeft()) {
       this.errorMessage.set(
         `Your plan allows ${this.limits.limit().scheduled} scheduled posts at a time (${this.limits.scheduledLeft()} left). Approve fewer posts or upgrade your plan.`,
@@ -489,6 +478,9 @@ export class Bulk {
         await this.postsService.scheduleMany(
           approved.map((i) => this.buildRequest(i.row, i.caption.trim())),
         );
+      }
+      for (const i of waiting) {
+        await this.postsService.saveDraft(this.buildRequest(i.row, i.caption.trim()));
       }
       this.result.set({
         scheduled: approved.length,

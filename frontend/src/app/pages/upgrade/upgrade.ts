@@ -24,7 +24,7 @@ interface PlanOption {
 })
 export class Upgrade {
   private route = inject(ActivatedRoute);
-  billing = inject(BillingService);
+  private billing = inject(BillingService);
   auth = inject(AuthService);
   private toast = inject(ToastService);
   busy = signal(false);
@@ -107,14 +107,14 @@ export class Upgrade {
     this.busy.set(true);
     try {
       const result = await this.billing.startCheckout(plan.id);
-      if (result.mode === 'redirect' && result.url) {
-        window.location.assign(result.url);
-        return;
-      }
-      this.toast.info('Online payments open soon. Contact us and we will activate your plan.');
+      window.location.assign(result.url);
+    } catch (error) {
+      this.toast.info(
+        error instanceof Error
+          ? error.message
+          : 'We could not start the payment. Please try again.',
+      );
       this.selected.set(null);
-    } catch {
-      this.toast.error('We could not start the payment. Please try again.');
     } finally {
       this.busy.set(false);
     }

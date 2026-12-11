@@ -2,7 +2,7 @@ import { authMessage } from '../../core/auth-error';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PasswordField } from '../../shared/password-field';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { ConfirmService } from '../../services/confirm.service';
@@ -16,6 +16,7 @@ export class Settings {
   auth = inject(AuthService);
   private toast = inject(ToastService);
   private dialog = inject(ConfirmService);
+  private router = inject(Router);
 
   readonly timezones = Intl.supportedValuesOf('timeZone');
 
@@ -37,11 +38,19 @@ export class Settings {
   emailError = signal('');
   passwordChanged = signal(false);
   passwordError = signal('');
-  deletionRequested = signal(false);
+  deleteOpen = signal(false);
+  deleting = signal(false);
+  deleteError = signal('');
+  deletePassword = '';
+  deleteConfirm = '';
 
   get planLabel() {
     const plan = this.auth.user()?.plan ?? 'trial';
     return plan === 'trial' ? 'Free trial' : `${plan[0].toUpperCase()}${plan.slice(1)} plan`;
+  }
+
+  get canDelete() {
+    return this.deletePassword !== '' && this.deleteConfirm === 'DELETE' && !this.deleting();
   }
 
   get canChangeEmail() {
@@ -153,14 +162,44 @@ export class Settings {
     this.toast.info('Plan changes open soon. Please contact support to cancel.');
   }
 
-  async requestDeletion() {
+  openDeletion() {
+    this.deleteError.set('');
+    this.deleteOpen.set(true);
+  }
+
+  closeDeletion() {
+    this.deletePassword = '';
+    this.deleteConfirm = '';
+    this.deleteError.set('');
+    this.deleteOpen.set(false);
+  }
+
+  async deleteAccount() {
+    if (!this.canDelete) return;
     const ok = await this.dialog.ask({
       title: 'Delete your account and data?',
-      message: 'This cannot be undone.',
-      confirmText: 'Request deletion',
+      message:
+        'Your posts, connected accounts and settings will be removed. This cannot be undone.',
+      confirmText: 'Delete everything',
+      cancelText: 'Keep my account',
       danger: true,
     });
     if (!ok) return;
-    this.toast.info('Account deletion opens soon. Please contact support to delete your data.');
+    this.deleting.set(true);
+    this.deleteError.set('');
+    try {
+      await this.auth.deleteAccount(this.deletePassword);
+      this.toast.success('Your account was deleted.');
+      await this.router.navigate(['/']);
+    } catch (error) {
+      this.deleteError.set(
+        authMessage(
+          error,
+          error instanceof Error ? error.message : 'We could not delete your account.',
+        ),
+      );
+    } finally {
+      this.deleting.set(false);
+    }
   }
 }

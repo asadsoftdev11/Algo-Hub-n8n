@@ -82,9 +82,11 @@ export class Contact {
       });
       this.sent.set(true);
       this.toast.success('Message sent. We will reply by email.');
-    } catch {
+    } catch (error) {
       this.errorMessage.set(
-        'We could not send your message. Please try again, or email us directly.',
+        error instanceof Error
+          ? error.message
+          : 'We could not send your message. Please try again, or email us directly.',
       );
     } finally {
       this.sending.set(false);

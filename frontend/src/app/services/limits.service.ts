@@ -29,8 +29,4 @@ export class LimitsService {
     { label: 'Scheduled posts', used: this.scheduledCount(), max: this.limit().scheduled },
     { label: 'Connected accounts', used: this.accountsUsed(), max: this.limit().accounts },
   ]);
-
-  useCreations(_count = 1): void {}
-
-  refundCreations(_count = 1): void {}
 }

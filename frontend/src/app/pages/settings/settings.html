@@ -237,16 +237,59 @@
       >
       page.
     </p>
-    @if (deletionRequested()) {
-      <p class="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-        Your deletion request has been received.
-      </p>
+    @if (deleteOpen()) {
+      <form
+        (ngSubmit)="deleteAccount()"
+        class="mt-4 space-y-3 rounded-lg border border-red-200 bg-red-50/50 p-4"
+      >
+        <p class="text-sm text-slate-700">
+          This permanently deletes your account, posts and connected accounts. Enter your password
+          and type <span class="font-semibold">DELETE</span> to confirm.
+        </p>
+        <app-password-field>
+          <input
+            name="deletePassword"
+            type="password"
+            autocomplete="current-password"
+            [(ngModel)]="deletePassword"
+            placeholder="Your password"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-400"
+          />
+        </app-password-field>
+        <input
+          name="deleteConfirm"
+          type="text"
+          autocomplete="off"
+          [(ngModel)]="deleteConfirm"
+          placeholder="Type DELETE"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-400"
+        />
+        @if (deleteError()) {
+          <p class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ deleteError() }}</p>
+        }
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="submit"
+            [disabled]="!canDelete"
+            class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ deleting() ? 'Deleting...' : 'Delete my account' }}
+          </button>
+          <button
+            type="button"
+            (click)="closeDeletion()"
+            class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
     } @else {
       <button
-        (click)="requestDeletion()"
+        (click)="openDeletion()"
         class="mt-4 rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
       >
-        Request account and data deletion
+        Delete my account and data
       </button>
     }
   </div>

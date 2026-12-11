@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import type { Session } from '@supabase/supabase-js';
+import { functionMessage } from '../core/function-error';
 import { supabase } from '../core/supabase';
 
 export type PaidPlan = 'starter' | 'creator' | 'business';
@@ -135,6 +136,20 @@ export class AuthService {
       { emailRedirectTo: this.redirect('/app') },
     );
     if (error) throw error;
+  }
+
+  async deleteAccount(password: string): Promise<void> {
+    await this.confirmPassword(password);
+    const { error } = await this.client.functions.invoke('delete-account', {
+      body: { confirm: 'DELETE' },
+    });
+    if (error) {
+      throw new Error(
+        await functionMessage(error, 'We could not delete your account. Please try again.'),
+      );
+    }
+    await this.client.auth.signOut({ scope: 'local' });
+    this.user.set(null);
   }
 
   signOut(): void {

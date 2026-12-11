@@ -50,10 +50,16 @@ export class Accounts {
     this.busy.set(platform);
     try {
       await this.accountsService.connect(platform);
+      this.toast.success(`${platform} connected`);
+    } catch (error) {
+      this.toast.error(
+        error instanceof Error
+          ? error.message
+          : `We could not connect ${platform}. Please try again.`,
+      );
     } finally {
       this.busy.set(null);
     }
-    this.toast.success(`${platform} connected`);
   }
 
   async disconnect(platform: Platform) {
@@ -63,14 +69,19 @@ export class Accounts {
       confirmText: 'Disconnect',
       danger: true,
     });
-    if (ok) {
-      this.busy.set(platform);
-      try {
-        await this.accountsService.disconnect(platform);
-      } finally {
-        this.busy.set(null);
-      }
+    if (!ok) return;
+    this.busy.set(platform);
+    try {
+      await this.accountsService.disconnect(platform);
       this.toast.info(`${platform} disconnected`);
+    } catch (error) {
+      this.toast.error(
+        error instanceof Error
+          ? error.message
+          : `We could not disconnect ${platform}. Please try again.`,
+      );
+    } finally {
+      this.busy.set(null);
     }
   }
 }
