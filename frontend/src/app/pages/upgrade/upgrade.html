@@ -37,7 +37,7 @@
           </span>
           <div class="flex-1">
             <p class="font-semibold text-slate-900">{{ plan.name }} plan</p>
-            <p class="text-xs text-slate-500">Billed monthly. Cancel any time in Settings.</p>
+            <p class="text-xs text-slate-500">Billed monthly.</p>
           </div>
           <p class="text-xl font-extrabold text-slate-900">
             {{ plan.price }}<span class="text-xs font-medium text-slate-500">/mo</span>
@@ -67,7 +67,7 @@
             [disabled]="busy()"
             class="shine flex-1 rounded-lg bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {{ busy() ? 'Opening secure payment...' : 'Continue to secure payment' }}
+            {{ busy() ? 'Please wait...' : 'Continue' }}
           </button>
         </div>
       </div>
@@ -106,7 +106,7 @@
   <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Choose your plan</h2>
   <p class="mt-1 text-sm text-slate-500">
     A subscription unlocks creating, scheduling, and publishing posts. A creation is one video,
-    image post, or text post, and creating a new version counts again.
+    image post, or text post.
   </p>
 
   @if (!auth.isSubscribed()) {

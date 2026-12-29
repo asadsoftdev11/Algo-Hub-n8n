@@ -240,7 +240,7 @@ export class Bulk {
       .map((c) => `${c.n} ${c.label}${c.n === 1 ? '' : 's'}`);
     const ok = await this.dialog.ask({
       title: `Create ${rows.length} ${rows.length === 1 ? 'preview' : 'previews'}?`,
-      message: `${new Intl.ListFormat('en').format(counts)}. This uses ${rows.length} ${rows.length === 1 ? 'creation' : 'creations'} (${this.limits.creationsLeft()} left this month). Creating new versions later uses more.`,
+      message: `${new Intl.ListFormat('en').format(counts)}. Each post you schedule uses 1 creation (${this.limits.creationsLeft()} left this month).`,
       confirmText: 'Create previews',
       cancelText: 'Go back',
     });
@@ -333,7 +333,7 @@ export class Bulk {
     if (ask) {
       const ok = await this.dialog.ask({
         title: 'Create a new version?',
-        message: `This uses 1 creation (${this.limits.creationsLeft()} left this month).`,
+        message: 'Nothing is charged until you schedule it.',
         confirmText: 'Create new version',
         cancelText: 'Go back',
       });
@@ -415,7 +415,7 @@ export class Bulk {
       }
       const ok = await this.dialog.ask({
         title: 'Create a new version?',
-        message: `Changing the topic or type creates a new result. This uses 1 creation (${this.limits.creationsLeft()} left this month).`,
+        message: `Changing the topic or type creates a new result. Nothing is charged until you schedule it.`,
         confirmText: 'Save and create',
         cancelText: 'Keep editing',
       });
@@ -479,14 +479,15 @@ export class Bulk {
           approved.map((i) => this.buildRequest(i.row, i.caption.trim())),
         );
       }
-      for (const i of waiting) {
-        await this.postsService.saveDraft(this.buildRequest(i.row, i.caption.trim()));
+      for (const [slot, i] of waiting.entries()) {
+        await this.postsService.saveDraft(this.buildRequest(i.row, i.caption.trim()), { slot });
       }
       this.result.set({
         scheduled: approved.length,
         drafts: waiting.length,
         discarded: this.discardedCount(),
       });
+      this.postsService.forgetKeys();
       this.step.set('done');
       this.toast.success(
         approved.length === 1 ? '1 post scheduled' : `${approved.length} posts scheduled`,

@@ -35,6 +35,7 @@ export interface PostRecord {
   error?: string;
   request?: PostRequest;
   mediaUrl?: string | null;
+  links?: { platform: Platform; url: string }[];
 }
 
 export interface PendingEdit {
@@ -48,12 +49,14 @@ export interface SaveOptions {
   replaceId?: string | null;
   mediaUrl?: string | null;
   mediaPath?: string | null;
+  slot?: number;
 }
 
 interface TargetRow {
   platform: Platform;
   status: PostStatus;
   error: string | null;
+  external_url: string | null;
 }
 
 interface PostRow {
@@ -73,7 +76,7 @@ interface PostRow {
 const PAGE_SIZE = 20;
 const STATUSES: PostStatus[] = ['Draft', 'Scheduled', 'Processing', 'Published', 'Failed'];
 const COLUMNS =
-  'id, title, caption, content_type, publish_mode, scheduled_at, timezone, status, error, created_at, post_targets(platform, status, error)';
+  'id, title, caption, content_type, publish_mode, scheduled_at, timezone, status, error, created_at, post_targets(platform, status, error, external_url)';
 
 function emptyCounts(): Record<PostStatus, number> {
   return { Draft: 0, Scheduled: 0, Processing: 0, Published: 0, Failed: 0 };
@@ -99,6 +102,7 @@ export class PostsService {
   private poller: ReturnType<typeof setInterval> | null = null;
   private pollEvery = 0;
   private quiet = false;
+  private term = '';
 
   constructor() {
     effect(() => {
@@ -126,7 +130,7 @@ export class PostsService {
     this.failed.set(false);
     try {
       const from = more ? this.posts().length : 0;
-      const rows = await this.fetchRows(filter, from, PAGE_SIZE);
+      const rows = await this.fetchRows(filter, from, PAGE_SIZE, 'created_at', this.term);
       if (run !== this.loadRun) return;
       this.posts.set(more ? [...this.posts(), ...rows] : rows);
       this.hasMore.set(rows.length === PAGE_SIZE);
@@ -135,6 +139,15 @@ export class PostsService {
     } finally {
       if (run === this.loadRun) this.loading.set(false);
     }
+  }
+
+  async search(text: string): Promise<void> {
+    this.term = text;
+    await this.load(this.filter);
+  }
+
+  clearSearch(): void {
+    this.term = '';
   }
 
   generationStagesFor(type: ContentType): string[] {
@@ -170,7 +183,13 @@ export class PostsService {
   }
 
   async scheduleMany(requests: PostRequest[]): Promise<void> {
-    for (const request of requests) await this.submit('create', request, {}, true);
+    for (const [slot, request] of requests.entries()) {
+      await this.submit('create', request, { slot }, true);
+    }
+  }
+
+  forgetKeys(): void {
+    this.keys.clear();
   }
 
   async saveDraft(request: PostRequest, options: SaveOptions = {}): Promise<void> {
@@ -225,7 +244,7 @@ export class PostsService {
     const run = this.loadRun;
     try {
       const size = Math.min(Math.max(this.posts().length, PAGE_SIZE), 100);
-      const rows = await this.fetchRows(this.filter, 0, size);
+      const rows = await this.fetchRows(this.filter, 0, size, 'created_at', this.term);
       if (run !== this.loadRun) return;
       this.posts.set(rows);
       await Promise.all([this.loadCounts(), this.loadSide()]);
@@ -245,6 +264,7 @@ export class PostsService {
     this.hasMore.set(false);
     this.loading.set(false);
     this.filter = 'All';
+    this.term = '';
     this.pendingEdit = null;
     this.keys.clear();
   }
@@ -254,9 +274,15 @@ export class PostsService {
     from: number,
     size: number,
     ascendingBy: 'created_at' | 'scheduled_at' = 'created_at',
+    search = '',
   ): Promise<PostRecord[]> {
     let query = supabase.from('posts').select(COLUMNS);
     if (filter !== 'All') query = query.eq('status', filter);
+    const term = search
+      .trim()
+      .slice(0, 100)
+      .replace(/[\\%_]/g, '\\$&');
+    if (term) query = query.ilike('title', `%${term}%`);
     const ascending = ascendingBy === 'scheduled_at';
     const { data, error } = await query
       .order(ascendingBy, { ascending })
@@ -310,7 +336,14 @@ export class PostsService {
       );
     }
     const id = options.replaceId ?? null;
-    const fingerprint = JSON.stringify([action, id, request, mediaPath, bulk]);
+    const fingerprint = JSON.stringify([
+      action,
+      id,
+      request,
+      mediaPath,
+      bulk,
+      options.slot ?? null,
+    ]);
     const key = this.keys.get(fingerprint) ?? crypto.randomUUID();
     this.keys.set(fingerprint, key);
     await this.call({
@@ -329,7 +362,7 @@ export class PostsService {
       bulk,
       idempotencyKey: key,
     });
-    this.keys.delete(fingerprint);
+    if (options.slot === undefined) this.keys.delete(fingerprint);
     await this.afterChange();
   }
 
@@ -372,6 +405,9 @@ export class PostsService {
       when: this.whenLabel(row, scheduledAt),
       error: reason,
       mediaUrl: null,
+      links: targets
+        .filter((t) => t.external_url)
+        .map((t) => ({ platform: t.platform, url: t.external_url as string })),
       request: {
         title: row.title,
         caption: row.caption,

@@ -33,9 +33,8 @@ export class Posts {
   failed = this.postsService.failed;
 
   shownPosts = computed(() => {
-    const text = this.query().trim().toLowerCase();
     const list = this.postsService.posts();
-    return text ? list.filter((p) => p.title.toLowerCase().includes(text)) : list;
+    return list;
   });
 
   readonly info = contentInfo;
@@ -49,7 +48,16 @@ export class Posts {
   };
 
   constructor() {
+    this.postsService.clearSearch();
     void this.postsService.refresh();
+  }
+
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
+
+  onSearch(text: string) {
+    this.query.set(text);
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => void this.postsService.search(text), 300);
   }
 
   select(filter: PostFilter) {

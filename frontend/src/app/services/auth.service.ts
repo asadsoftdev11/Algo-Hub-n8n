@@ -36,6 +36,8 @@ export class AuthService {
 
   readonly user = signal<User | null>(null);
   readonly pendingEmail = signal('');
+  readonly sessionEnded = signal(false);
+  private leaving = false;
   readonly recovering = signal(window.location.hash.includes('type=recovery'));
   readonly isLoggedIn = computed(() => this.user() !== null);
   readonly isSubscribed = computed(() => (this.user()?.plan ?? 'trial') !== 'trial');
@@ -44,6 +46,7 @@ export class AuthService {
   async init(): Promise<void> {
     this.client.auth.onAuthStateChange((event, session) => {
       if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') return;
+      if (event === 'SIGNED_OUT' && this.user() && !this.leaving) this.sessionEnded.set(true);
       if (event === 'PASSWORD_RECOVERY') this.recovering.set(true);
       setTimeout(() => void this.apply(session), 0);
     });
@@ -148,8 +151,10 @@ export class AuthService {
         await functionMessage(error, 'We could not delete your account. Please try again.'),
       );
     }
+    this.leaving = true;
     await this.client.auth.signOut({ scope: 'local' });
     this.user.set(null);
+    this.leaving = false;
   }
 
   signOut(): void {

@@ -29,7 +29,7 @@
       <input
         type="search"
         [value]="query()"
-        (input)="query.set($any($event.target).value)"
+        (input)="onSearch($any($event.target).value)"
         placeholder="Search posts"
         class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
       />
@@ -134,7 +134,18 @@
                     >{{ p.status }}</span
                   >
                 </td>
-                <td class="px-5 py-4 text-slate-500">{{ p.when }}</td>
+                <td class="px-5 py-4 text-slate-500">
+                  {{ p.when }}
+                  @for (link of p.links ?? []; track link.platform) {
+                    <a
+                      [href]="link.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="mt-1 block text-xs font-semibold text-emerald-700 hover:underline"
+                      >View on {{ link.platform }}</a
+                    >
+                  }
+                </td>
                 <td class="px-5 py-4 text-right">
                   <div class="flex flex-wrap justify-end gap-2">
                     @switch (p.status) {

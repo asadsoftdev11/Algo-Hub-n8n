@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { PostsService } from '../../services/posts.service';
@@ -22,6 +22,17 @@ export class Shell {
   collapsed = signal(this.readCollapsed());
 
   failedCount = computed(() => this.postsService.counts().Failed);
+
+  constructor() {
+    effect(() => {
+      if (!this.auth.sessionEnded()) return;
+      untracked(() => {
+        this.auth.sessionEnded.set(false);
+        this.toast.info('Your session ended. Please sign in again.');
+        void this.router.navigate(['/signin']);
+      });
+    });
+  }
 
   readonly planStyles: Record<string, string> = {
     trial: 'bg-amber-100 text-amber-800',

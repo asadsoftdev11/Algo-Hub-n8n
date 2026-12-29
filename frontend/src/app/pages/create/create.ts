@@ -147,7 +147,7 @@ export class Create implements OnDestroy {
     }
     const ok = await this.dialog.ask({
       title: `Create this ${this.info.label.toLowerCase()}?`,
-      message: `${this.info.label} for ${this.platformList()}. This uses 1 creation (${this.limits.creationsLeft()} left this month). Creating a new version later uses another.`,
+      message: `${this.info.label} for ${this.platformList()}. Nothing is charged until you publish or schedule it (${this.limits.creationsLeft()} left this month).`,
       confirmText: `Create ${this.info.label.toLowerCase()}`,
       cancelText: 'Go back',
     });
@@ -185,7 +185,7 @@ export class Create implements OnDestroy {
     const run = this.runId;
     const ok = await this.dialog.ask({
       title: 'Cancel this creation?',
-      message: 'It has already started, so it still counts as 1 creation.',
+      message: 'Nothing has been charged yet.',
       confirmText: 'Cancel creation',
       cancelText: 'Keep waiting',
       danger: true,
